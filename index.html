@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Globe Runner</title>
+  <meta name="description" content="Travel around the world on a map with the kilometres you run, ride and swim.">
+  <meta name="theme-color" content="#f4ecd8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161a1f" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <main id="views">
+      <section id="view-map" class="view" aria-labelledby="tab-map">
+        <div id="map" role="region" aria-label="World map"></div>
+
+        <div class="map-tools" role="toolbar" aria-label="Map tools">
+          <button class="tool" id="btn-center" type="button" data-i18n-aria="map.centerOnMe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5" fill="none"/></svg>
+          </button>
+          <button class="tool" id="btn-world" type="button" data-i18n-aria="map.showWorld">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none"/></svg>
+          </button>
+        </div>
+
+        <aside id="panel" class="panel paper" aria-live="polite">
+          <div class="panel-row">
+            <div class="next">
+              <span class="label" data-i18n="panel.nextStop">Next stop</span>
+              <strong id="next-name" class="next-name">–</strong>
+            </div>
+            <div class="next-km" id="next-km">–</div>
+          </div>
+          <div id="sea-row" class="sea-row" hidden></div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progress">
+            <span class="progress-bar" id="progress-bar"></span>
+          </div>
+          <div class="panel-row small">
+            <span id="progress-text">–</span>
+            <span id="journey-meta" class="muted"></span>
+          </div>
+          <div class="panel-row">
+            <div class="week" id="week" aria-label="This week"></div>
+            <button id="btn-sync" class="btn" type="button" disabled data-i18n="panel.demoMode">Demo data</button>
+          </div>
+        </aside>
+      </section>
+
+      <section id="view-passport" class="view page" hidden aria-labelledby="tab-passport">
+        <h1 data-i18n="nav.passport">Passport</h1>
+        <p class="muted" data-i18n="placeholder.passport"></p>
+      </section>
+      <section id="view-stats" class="view page" hidden aria-labelledby="tab-stats">
+        <h1 data-i18n="nav.stats">Stats</h1>
+        <p class="muted" data-i18n="placeholder.stats"></p>
+      </section>
+      <section id="view-more" class="view page" hidden aria-labelledby="tab-more">
+        <h1 data-i18n="nav.more">More</h1>
+        <p class="muted" data-i18n="placeholder.more"></p>
+      </section>
+    </main>
+
+    <nav class="tabbar" role="tablist" aria-label="Main">
+      <button role="tab" id="tab-map" data-view="map" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" fill="none"/></svg>
+        <span data-i18n="nav.map">Map</span>
+      </button>
+      <button role="tab" id="tab-passport" data-view="passport" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none"/><circle cx="12" cy="10" r="3" fill="none"/><path d="M9 16h6"/></svg>
+        <span data-i18n="nav.passport">Passport</span>
+      </button>
+      <button role="tab" id="tab-stats" data-view="stats" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none"/></svg>
+        <span data-i18n="nav.stats">Stats</span>
+      </button>
+      <button role="tab" id="tab-more" data-view="more" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        <span data-i18n="nav.more">More</span>
+      </button>
+    </nav>
+  </div>
+
+  <noscript>Globe Runner needs JavaScript to run.</noscript>
+  <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

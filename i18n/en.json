@@ -1,0 +1,55 @@
+{
+  "app": { "name": "Globe Runner", "tagline": "Travel the world with your own running, riding and swimming." },
+  "nav": { "map": "Map", "passport": "Passport", "stats": "Stats", "more": "More" },
+  "map": {
+    "centerOnMe": "Center on me",
+    "showWorld": "Show whole world",
+    "replay": "Replay journey",
+    "you": "You are here",
+    "visited": "Visited",
+    "upcoming": "Upcoming"
+  },
+  "panel": {
+    "nextStop": "Next stop",
+    "toGo": "{km} to go",
+    "ofJourney": "{pct} of the journey",
+    "thisWeek": "This week",
+    "sync": "Sync",
+    "demoMode": "Demo data",
+    "atSea": "On the {sea}",
+    "byFerry": "⛴ Ferry",
+    "bySwim": "🏊 Swim",
+    "switchMode": "Switch",
+    "awaitingChoice": "At the coast – choose ferry or swim",
+    "finished": "Journey complete! Welcome home to {city}."
+  },
+  "sport": { "run": "Run", "ride": "Ride", "swim": "Swim" },
+  "mode": { "land": "Land", "ferry": "Ferry", "swim": "Swim" },
+  "reason": {
+    "sport-not-counted": "This sport doesn't count",
+    "cycling-off": "Cycling is off for this journey",
+    "virtual-off": "Virtual activities are switched off",
+    "not-on-land": "Doesn't count on this leg",
+    "not-in-mode": "Doesn't count on this leg",
+    "before-start": "Before your journey started",
+    "journey-complete": "Journey already complete"
+  },
+  "scale": {
+    "legend": { "name": "Legend", "ratio": "1:1", "blurb": "The real distance. 1 km = 1 km on the map. A lifelong challenge." },
+    "ultra": { "name": "Ultra", "ratio": "1:2", "blurb": "Every kilometre counts double." },
+    "marathoner": { "name": "Marathoner", "ratio": "1:5", "blurb": "Every kilometre takes you five." },
+    "explorer": { "name": "Explorer", "ratio": "1:10", "blurb": "Every kilometre takes you ten." },
+    "traveller": { "name": "Traveller", "ratio": "1:25", "blurb": "Every kilometre takes you 25." },
+    "sprinter": { "name": "Sprinter", "ratio": "1:50", "blurb": "Every kilometre takes you 50." },
+    "tourist": { "name": "Tourist", "ratio": "1:100", "blurb": "Every kilometre takes you 100." }
+  },
+  "placeholder": {
+    "passport": "Your passport with country stamps arrives in a later version.",
+    "stats": "Statistics arrive in a later version.",
+    "more": "Settings, Strava connection and privacy arrive in a later version."
+  },
+  "error": {
+    "offline": "You're offline. Showing your last synced journey.",
+    "generic": "Something went wrong. Please try again."
+  }
+}
