@@ -15,7 +15,12 @@ export function hash(str) {
   return h >>> 0;
 }
 
-const stampDate = (d) => (d ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d)).toUpperCase() : '');
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const stampDate = (d) => {
+  if (!d) return '';
+  const x = new Date(d);
+  return `${String(x.getUTCDate()).padStart(2, '0')} ${MONTHS[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
+};
 
 /**
  * Country stamp. Shapes: round, oval, rectangle, octagon (chosen by hash).

@@ -343,6 +343,8 @@ export function routeMarkers(legs, crossings) {
       out.push({ type: 'equator', toward: leg.to.lat < 0 ? 'south' : 'north', km: leg.startKm + f * leg.km });
     }
   }
+  const last = legs[legs.length - 1];
+  out.push({ type: 'journey-halfway', km: (last.startKm + last.km) / 2 });
   return out.sort((a, b) => a.km - b.km);
 }
 export function normaliseSettings(settings) {

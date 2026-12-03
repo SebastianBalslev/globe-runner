@@ -142,3 +142,13 @@ export function showSeaFacts(c, facts = {}) {
       w.text, w.link),
   ], { className: 'postcard mini', label: c.name });
 }
+
+/** "Achievement unlocked!" card. */
+export function showAchievement(a) {
+  return openCard([
+    h('div', { class: 'welcome-flag ach-big', 'aria-hidden': 'true' }, a.def.icon),
+    h('p', { class: 'pc-kicker' }, t('achievements.newOne')),
+    h('h2', { class: 'welcome-title' }, t(`achievement.${a.id}.name`)),
+    h('p', { class: 'muted' }, t(`achievement.${a.id}.desc`)),
+  ], { className: 'welcome achievement', label: t(`achievement.${a.id}.name`), autoCloseMs: 3500 });
+}

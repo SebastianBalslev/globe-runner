@@ -26,9 +26,17 @@
           <button class="tool" id="btn-world" type="button" data-i18n-aria="map.showWorld">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none"/></svg>
           </button>
+          <button class="tool" id="btn-replay" type="button" data-i18n-aria="map.replay">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none"/><path d="M4 4v4h4" fill="none"/><path d="M10 9l5 3-5 3z"/></svg>
+          </button>
           <button class="tool" id="btn-sights" type="button" data-i18n-aria="sights.title">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z" fill="none"/><path d="M12 6.2l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z"/></svg>
           </button>
+        </div>
+
+        <div id="replay-bar" class="replay-bar paper" hidden role="status">
+          <span id="replay-date"></span>
+          <button id="btn-replay-stop" class="btn small" type="button" data-i18n="replay.stop">Stop replay</button>
         </div>
 
         <aside id="panel" class="panel paper" aria-live="polite">
@@ -60,9 +68,6 @@
       </section>
       <section id="view-stats" class="view page" hidden aria-labelledby="tab-stats">
         <h1 data-i18n="nav.stats">Stats</h1>
-        <div id="sea-stats" class="card-section"></div>
-        <div id="activity-log"></div>
-        <p class="muted" data-i18n="placeholder.stats"></p>
       </section>
       <section id="view-more" class="view page" hidden aria-labelledby="tab-more"></section>
     </main>

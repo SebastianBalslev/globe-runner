@@ -4,28 +4,30 @@ import { loadLanguage, t, translateDom } from './core/i18n.js';
 import { computeJourney } from './game/engine.js';
 import { generateDemoActivities } from './game/demo.js';
 import { createMap, fitWorld } from './map/map.js';
-import { drawJourney, drawPlayer } from './map/layers.js';
+import { drawJourney, drawPlayer, playerIcon } from './map/layers.js';
 import * as db from './storage/db.js';
 import * as auth from './strava/auth.js';
 import { sync } from './strava/sync.js';
 import { runOnboarding } from './ui/onboarding.js';
 import { renderPanel } from './ui/panel.js';
-import { renderActivityLog } from './ui/activity-log.js';
 import { renderMore } from './ui/more.js';
 import { toast } from './ui/toast.js';
-import { seaDialog, withChoice, renderSeaStats } from './ui/sea.js';
+import { seaDialog, withChoice } from './ui/sea.js';
+import { renderStats, setStatsTab } from './ui/stats-view.js';
+import { evaluateAchievements } from './game/achievements.js';
+import { replay } from './map/replay.js';
 import { renderPassport } from './ui/passport.js';
-import { showPostcard, showWelcome, showCrossed, showMilestone, showSight, showSightsList, showSeaFacts } from './ui/postcard.js';
+import { showPostcard, showWelcome, showCrossed, showMilestone, showSight, showSightsList, showSeaFacts, showAchievement } from './ui/postcard.js';
 import { selectMoments, eventKey, syncSummary } from './game/moments.js';
 import { changeScale } from './game/scales.js';
 import { animateAlong, durationFor } from './map/animate.js';
 import { pathBetween } from './game/route.js';
 import { geosearch, pickSights } from './wiki/wiki.js';
-import { formatDistance } from './core/format.js';
+import { formatDistance, formatDate } from './core/format.js';
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const app = { route: null, land: null, greetings: {}, seas: {}, journey: null, state: null, acts: [], map: null, layers: null, player: null, prompted: new Set(), busy: false };
+const app = { route: null, land: null, greetings: {}, seas: {}, achievementDefs: [], achievements: [], replaying: null, journey: null, state: null, acts: [], map: null, layers: null, player: null, prompted: new Set(), busy: false };
 
 async function loadJSON(path) {
   const res = await fetch(new URL(`../${path}`, import.meta.url));
@@ -57,6 +59,7 @@ async function journeyActivities() {
 
 const seenKey = () => `seen:${app.journey.id}`;
 const sightsKey = () => `sights:${app.journey.id}`;
+const achKey = () => `ach:${app.journey.id}`;
 
 async function render({ animateFrom = null } = {}) {
   const acts = await journeyActivities();
@@ -75,8 +78,9 @@ async function render({ animateFrom = null } = {}) {
     app.player = drawPlayer(app.map, app.state, t('map.you'));
   }
   renderPanel(app.state, { onSea: openSeaDialog, onSeaFacts: openSeaFacts });
-  renderSeaStats($('sea-stats'), app.state);
-  renderActivityLog($('activity-log'), app.state);
+  app.achievements = evaluateAchievements(app.achievementDefs, { state: app.state, activities: acts, journey: app.journey });
+  await recordFinish();
+  renderStatsView();
   await renderPassportView();
   const strava = {
     connected: await auth.isConnected(),
@@ -84,8 +88,60 @@ async function render({ animateFrom = null } = {}) {
     connect: () => auth.startAuth(),
     disconnect: () => auth.disconnect(),
   };
-  renderMore($('view-more'), { state: app.state, journey: app.journey, strava, onScale: changeJourneyScale });
+  renderMore($('view-more'), { state: app.state, journey: app.journey, journeys: await db.getAllJourneys(), strava, onScale: changeJourneyScale });
   await renderSyncButton(strava);
+}
+
+function renderStatsView() {
+  renderStats($('view-stats'), {
+    state: app.state,
+    activities: app.acts,
+    journey: app.journey,
+    achievements: app.achievements,
+    onGoal: async (goal) => {
+      app.journey = { ...app.journey, weeklyGoal: goal };
+      await db.putJourney(app.journey);
+      renderStatsView();
+    },
+  });
+}
+
+/** A finished journey goes into the Hall of Journeys (once). */
+async function recordFinish() {
+  const st = app.state;
+  if (!st.finished || app.journey.status === 'finished') return;
+  const start = st.legs[0].from;
+  const days = st.startedAt ? Math.max(1, Math.round((Date.parse(st.finishedAt) - Date.parse(st.startedAt)) / 86400000)) : null;
+  app.journey = { ...app.journey, status: 'finished', finishedAt: st.finishedAt, summary: { startName: start.name, startIso: start.iso, days, countries: st.countries.length, totalKm: st.totalKm } };
+  await db.putJourney(app.journey);
+}
+
+/** Replay the whole journey in ~20 s. */
+async function startReplay() {
+  if (app.replaying) return;
+  if (!(app.state.traveledKm > 0)) {
+    toast(t('replay.nothing'));
+    return;
+  }
+  const bar = $('replay-bar');
+  bar.hidden = false;
+  $('replay-date').textContent = t('replay.start');
+  app.layers?.remove();
+  app.player?.remove();
+  const icon = playerIcon(app.state);
+  app.replaying = replay(app.map, app.state, {
+    durationMs: reduceMotion() ? 6000 : 20000,
+    follow: !reduceMotion(),
+    makeMarker: (s) => globalThis.L.marker([s.lat, s.lng], { icon: globalThis.L.divIcon({ className: 'player-marker', html: `<span class="player-face">${icon}</span>`, iconSize: [40, 40], iconAnchor: [20, 20] }), interactive: false, keyboard: false }),
+    onTick: ({ date }) => {
+      if (date) $('replay-date').textContent = `🎞️ ${formatDate(date)}`;
+    },
+  });
+  await app.replaying.done;
+  app.replaying = null;
+  bar.hidden = true;
+  await render();
+  toast(t('replay.done'));
 }
 
 async function renderPassportView() {
@@ -121,6 +177,7 @@ async function changeJourneyScale(id) {
   // a new scale moves the player: don't replay old arrivals as new moments
   await markAllSeen();
   await render();
+  await db.setMeta(achKey(), app.achievements.filter((a) => a.unlocked).map((a) => a.id));
   toast(t('more.scaleChanged', { scale: t(`scale.${id}.name`) }));
 }
 
@@ -145,9 +202,28 @@ async function showMoments() {
     else if (m.kind === 'sea-halfway') await showMilestone('🧭', t('moment.halfway', { sea: app.state.crossings[e.crossing].name }));
     else if (m.kind === 'dateline') await showMilestone('📅', t('moment.dateline'));
     else if (m.kind === 'equator') await showMilestone('🌐', t(`moment.equator.${e.toward}`));
+    else if (m.kind === 'journey-halfway') await showMilestone('🌍', t('moment.halfwayWorld'));
+    else if (m.kind === 'achievement') await showAchievement(m.achievement);
     else if (m.kind === 'finish') await showMilestone('🏁', t('panel.finished', { city: app.state.legs[0].from.name }));
-    else if (m.kind === 'summary') await showMilestone('🗺️', t('moment.summary', { cities: m.cities, countries: m.countries }));
+    else if (m.kind === 'summary') await showMilestone('🗺️', t(m.seas ? 'moment.summarySeas' : 'moment.summary', { cities: m.cities, countries: m.countries, seas: m.seas }));
   }
+  await showNewAchievements();
+}
+
+/** Cards for newly unlocked achievements (max 3, the rest in one toast). */
+async function showNewAchievements() {
+  const seen = new Set((await db.getMeta(achKey())) ?? []);
+  const fresh = app.achievements.filter((a) => a.unlocked && !seen.has(a.id));
+  if (!fresh.length) return;
+  await db.setMeta(achKey(), [...seen, ...fresh.map((a) => a.id)]);
+  for (const a of fresh.slice(0, 3)) await showAchievement(a);
+  if (fresh.length > 3) toast(t('achievements.more', { n: fresh.length - 3 }), { action: t('achievements.show'), onAction: () => openStatsTab('achievements') });
+}
+
+function openStatsTab(tab) {
+  setStatsTab(tab);
+  renderStatsView();
+  document.getElementById('tab-stats')?.click();
 }
 
 /** Sights near the player: looked up when a new route point was passed. */
@@ -286,12 +362,15 @@ const REDIRECT_ERRORS = { denied: 'strava.denied', 'scope-missing': 'strava.scop
 async function main() {
   await loadLanguage('en');
   translateDom();
-  [app.route, app.land, app.greetings, app.seas] = await Promise.all([
+  let achievementsFile;
+  [app.route, app.land, app.greetings, app.seas, achievementsFile] = await Promise.all([
     loadJSON(`data/routes/${CONFIG.defaultRoute}.json`),
     loadJSON('data/land-110m.geojson'),
     loadJSON('data/greetings.json'),
     loadJSON('data/seas.json'),
+    loadJSON('data/achievements.json'),
   ]);
+  app.achievementDefs = achievementsFile.achievements;
 
   // Returning from Strava's consent page?
   const redirect = await auth.handleRedirect();
@@ -324,6 +403,8 @@ async function main() {
   $('btn-world').addEventListener('click', () => fitWorld(app.map));
   $('btn-sync').addEventListener('click', () => doSync({ manual: true }));
   $('btn-sights').addEventListener('click', () => openSightsList());
+  $('btn-replay').addEventListener('click', () => startReplay());
+  $('btn-replay-stop').addEventListener('click', () => app.replaying?.stop());
   fitWorld(app.map);
   setupTabs();
   await render();

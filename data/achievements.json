@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "achievements": [
+    { "id": "run-5k", "category": "running", "icon": "🏃", "rule": "single", "sport": "run", "km": 5 },
+    { "id": "run-10k", "category": "running", "icon": "🏃", "rule": "single", "sport": "run", "km": 10 },
+    { "id": "run-half", "category": "running", "icon": "🥈", "rule": "single", "sport": "run", "km": 21.0975 },
+    { "id": "run-marathon", "category": "running", "icon": "🥇", "rule": "single", "sport": "run", "km": 42.195 },
+    { "id": "run-100", "category": "running", "icon": "👟", "rule": "total", "sport": "run", "km": 100 },
+    { "id": "run-500", "category": "running", "icon": "👟", "rule": "total", "sport": "run", "km": 500 },
+    { "id": "run-1000", "category": "running", "icon": "👟", "rule": "total", "sport": "run", "km": 1000 },
+    { "id": "run-5000", "category": "running", "icon": "🏅", "rule": "total", "sport": "run", "km": 5000 },
+
+    { "id": "ride-50", "category": "cycling", "icon": "🚴", "rule": "single", "sport": "ride", "km": 50, "requires": "countCycling" },
+    { "id": "ride-100", "category": "cycling", "icon": "🚴", "rule": "single", "sport": "ride", "km": 100, "requires": "countCycling" },
+    { "id": "ride-200", "category": "cycling", "icon": "🚴", "rule": "single", "sport": "ride", "km": 200, "requires": "countCycling" },
+    { "id": "ride-1000", "category": "cycling", "icon": "🛞", "rule": "total", "sport": "ride", "km": 1000, "requires": "countCycling" },
+    { "id": "ride-10000", "category": "cycling", "icon": "🏅", "rule": "total", "sport": "ride", "km": 10000, "requires": "countCycling" },
+
+    { "id": "swim-first-sea", "category": "swimming", "icon": "🏊", "rule": "swimCrossing" },
+    { "id": "swim-channel", "category": "swimming", "icon": "🇬🇧", "rule": "swimCrossing", "crossings": ["english-channel"] },
+    { "id": "swim-gibraltar", "category": "swimming", "icon": "🌊", "rule": "swimCrossing", "crossings": ["strait-of-gibraltar"] },
+    { "id": "swim-ocean", "category": "swimming", "icon": "🐋", "rule": "swimCrossing", "crossings": ["pacific-west", "pacific-east", "south-atlantic"] },
+    { "id": "swim-sea-10", "category": "swimming", "icon": "💧", "rule": "seaSwim", "km": 10 },
+    { "id": "swim-sea-100", "category": "swimming", "icon": "💧", "rule": "seaSwim", "km": 100 },
+    { "id": "swim-sea-1000", "category": "swimming", "icon": "🔱", "rule": "seaSwim", "km": 1000 },
+
+    { "id": "streak-3", "category": "habits", "icon": "🔥", "rule": "streak", "days": 3 },
+    { "id": "streak-7", "category": "habits", "icon": "🔥", "rule": "streak", "days": 7 },
+    { "id": "streak-30", "category": "habits", "icon": "🔥", "rule": "streak", "days": 30 },
+    { "id": "early-bird", "category": "habits", "icon": "🌅", "rule": "timeOfDay", "before": 7, "count": 10 },
+    { "id": "night-owl", "category": "habits", "icon": "🦉", "rule": "timeOfDay", "from": 21, "count": 10 },
+    { "id": "weekly-warrior", "category": "habits", "icon": "📆", "rule": "weeks", "weeks": 13 },
+
+    { "id": "elev-mont-blanc", "category": "elevation", "icon": "🏔️", "rule": "elevation", "m": 4808 },
+    { "id": "elev-kilimanjaro", "category": "elevation", "icon": "⛰️", "rule": "elevation", "m": 5895 },
+    { "id": "elev-everest", "category": "elevation", "icon": "🗻", "rule": "elevation", "m": 8849 },
+
+    { "id": "country-first", "category": "journey", "icon": "🛂", "rule": "countries", "n": 2 },
+    { "id": "country-10", "category": "journey", "icon": "🗺️", "rule": "countries", "n": 10 },
+    { "id": "country-25", "category": "journey", "icon": "🗺️", "rule": "countries", "n": 25 },
+    { "id": "country-50", "category": "journey", "icon": "🌍", "rule": "countries", "n": 50 },
+    { "id": "continent-europe", "category": "journey", "icon": "🏰", "rule": "continent", "continent": "Europe" },
+    { "id": "continent-asia", "category": "journey", "icon": "🏯", "rule": "continent", "continent": "Asia" },
+    { "id": "continent-africa", "category": "journey", "icon": "🦁", "rule": "continent", "continent": "Africa" },
+    { "id": "continent-north-america", "category": "journey", "icon": "🗽", "rule": "continent", "continent": "North America" },
+    { "id": "continent-south-america", "category": "journey", "icon": "🦙", "rule": "continent", "continent": "South America" },
+    { "id": "continent-oceania", "category": "journey", "icon": "🌺", "rule": "continent", "continent": "Oceania" },
+    { "id": "ocean-atlantic", "category": "journey", "icon": "⚓", "rule": "ocean", "crossings": ["south-atlantic"] },
+    { "id": "ocean-pacific", "category": "journey", "icon": "⚓", "rule": "ocean", "crossings": ["pacific-west", "pacific-east"] },
+    { "id": "ocean-indian", "category": "journey", "icon": "⚓", "rule": "ocean", "crossings": ["arabian-sea"] },
+    { "id": "dateline", "category": "journey", "icon": "📅", "rule": "event", "event": "dateline" },
+    { "id": "equator", "category": "journey", "icon": "🌐", "rule": "event", "event": "equator" },
+    { "id": "halfway", "category": "journey", "icon": "🧭", "rule": "event", "event": "journey-halfway" },
+    { "id": "around-the-world", "category": "journey", "icon": "🏁", "rule": "event", "event": "finish" },
+
+    { "id": "true-legend", "category": "choices", "icon": "👑", "rule": "trueLegend" },
+    { "id": "pure-runner", "category": "choices", "icon": "🏃", "rule": "pureRunner" },
+    { "id": "no-shortcuts", "category": "choices", "icon": "🧱", "rule": "noShortcuts" },
+    { "id": "fish", "category": "choices", "icon": "🐟", "rule": "fish" },
+
+    { "id": "phileas-fogg", "category": "hidden", "icon": "🎩", "rule": "finishWithin", "days": 80, "hidden": true }
+  ]
+}

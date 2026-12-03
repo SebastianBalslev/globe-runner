@@ -25,7 +25,27 @@ function scaleDialog(currentId) {
   });
 }
 
-export function renderMore(view, { state, journey, strava, onScale }) {
+/** Completed journeys with their choices and how long they took. */
+function hallSection(journeys) {
+  const done = journeys.filter((j) => j.status === 'finished').sort((a, b) => String(b.finishedAt).localeCompare(String(a.finishedAt)));
+  const seaKey = { ferry: 'onboarding.summary.seaFerry', swim: 'onboarding.summary.seaSwim', ask: 'onboarding.summary.seaAsk' };
+  return h('section', { class: 'card-section paper' },
+    h('h2', {}, '🏆 ', t('hall.title')),
+    done.length
+      ? h('ul', { class: 'hall' }, ...done.map((j) => {
+        const s = j.settings;
+        const sum = j.summary ?? {};
+        const scales = [s.scaleId, ...(j.scaleHistory ?? []).map((x) => x.toId)];
+        const scaleText = (j.scaleHistory?.length ? [j.scaleHistory[0].fromId, ...j.scaleHistory.map((x) => x.toId)] : scales.slice(0, 1)).map((id) => t(`scale.${id}.name`)).join(' → ');
+        return h('li', {},
+          h('strong', {}, `${flag(sum.startIso)} ${sum.startName ?? s.startStopId}`),
+          h('span', {}, t('hall.line', { start: '', direction: t(s.direction === 'east' ? 'onboarding.direction.east' : 'onboarding.direction.west'), scale: scaleText, cycling: t(s.countCycling ? 'more.yes' : 'more.no'), sea: t(seaKey[s.seaDefault]) }).trim()),
+          h('span', { class: 'muted small' }, t('hall.took', { days: sum.days ?? '?', date: formatDate(j.finishedAt) })));
+      }))
+      : h('p', { class: 'muted' }, t('hall.empty')));
+}
+
+export function renderMore(view, { state, journey, journeys = [], strava, onScale }) {
   const s = state.settings;
   const start = state.legs[0].from;
   const newBtn = h('button', { class: 'btn ghost', type: 'button' }, t('more.newJourney'));
@@ -84,6 +104,7 @@ export function renderMore(view, { state, journey, strava, onScale }) {
       h('p', { class: 'muted' }, t('more.started', { date: formatDate(journey.createdAt) }), ' · ', t(`onboarding.summary.source.${journey.source}`)),
       newBtn),
     stravaSection,
+    hallSection(journeys),
     h('section', { class: 'card-section paper' }, h('h2', {}, t('more.yourData')), h('p', { class: 'muted' }, t('more.dataText')), delBtn),
   );
 }

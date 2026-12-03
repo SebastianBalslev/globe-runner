@@ -10,8 +10,19 @@ export function formatDistance(km, units = 'km', { digits } = {}) {
 
 export const formatPercent = (f) => `${nf(f < 0.1 ? 1 : 0).format(f * 100)}%`;
 
+// Fixed three-letter months: some engines write "Sept" for en-GB.
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2 Dec 2026" (the date part is read in UTC, so a local Strava date stays the same day). */
 export function formatDate(d) {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d));
+  const x = new Date(d);
+  return `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
+}
+
+/** "2 Dec" */
+export function formatDayMonth(d) {
+  const x = new Date(d);
+  return `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]}`;
 }
 
 /** Local time at an IANA time zone, e.g. "14:05". */

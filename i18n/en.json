@@ -98,7 +98,7 @@
   },
   "placeholder": {
     "passport": "",
-    "stats": "More statistics arrive in a later version."
+    "stats": ""
   },
   "error": {
     "offline": "You're offline. Showing your last synced journey.",
@@ -366,7 +366,9 @@
       "south": "You crossed the equator – hello, Southern Hemisphere!",
       "north": "You crossed the equator – welcome back to the Northern Hemisphere!"
     },
-    "summary": "What a journey! You reached {cities} new places and {countries} new countries."
+    "summary": "What a journey! You reached {cities} new places and {countries} new countries.",
+    "halfwayWorld": "You're halfway around the world!",
+    "summarySeas": "What a journey! You reached {cities} new places and {countries} new countries, and crossed {seas} seas."
   },
   "passport": {
     "tab": {
@@ -415,6 +417,296 @@
       "swim": "Swam {real} → {game} on the map"
     },
     "scale": "Scale changed: {from} → {to}",
-    "spotted": "Spotted: {title}"
+    "spotted": "Spotted: {title}",
+    "halfwayWorld": "Halfway around the world"
+  },
+  "achievement": {
+    "run-5k": {
+      "name": "First 5K",
+      "desc": "Run 5 km in one go."
+    },
+    "run-10k": {
+      "name": "Ten Down",
+      "desc": "Run 10 km in one go."
+    },
+    "run-half": {
+      "name": "Half Marathoner",
+      "desc": "Run a half marathon (21.1 km) in one go."
+    },
+    "run-marathon": {
+      "name": "Marathoner",
+      "desc": "Run a full marathon (42.2 km) in one go."
+    },
+    "run-100": {
+      "name": "Century Runner",
+      "desc": "Run 100 km in total on this journey."
+    },
+    "run-500": {
+      "name": "Road Warrior",
+      "desc": "Run 500 km in total on this journey."
+    },
+    "run-1000": {
+      "name": "Thousand K",
+      "desc": "Run 1,000 km in total on this journey."
+    },
+    "run-5000": {
+      "name": "Running Legend",
+      "desc": "Run 5,000 km in total on this journey."
+    },
+    "ride-50": {
+      "name": "Half Century",
+      "desc": "Ride 50 km in one go."
+    },
+    "ride-100": {
+      "name": "Century Ride",
+      "desc": "Ride 100 km in one go."
+    },
+    "ride-200": {
+      "name": "Double Century",
+      "desc": "Ride 200 km in one go."
+    },
+    "ride-1000": {
+      "name": "Wheel Turner",
+      "desc": "Ride 1,000 km in total on this journey."
+    },
+    "ride-10000": {
+      "name": "Tour Rider",
+      "desc": "Ride 10,000 km in total on this journey."
+    },
+    "swim-first-sea": {
+      "name": "Into the Blue",
+      "desc": "Swim a whole sea crossing."
+    },
+    "swim-channel": {
+      "name": "Channel Swimmer",
+      "desc": "Swim across the English Channel."
+    },
+    "swim-gibraltar": {
+      "name": "Strait Swimmer",
+      "desc": "Swim across the Strait of Gibraltar."
+    },
+    "swim-ocean": {
+      "name": "Ocean Swimmer",
+      "desc": "Swim across a whole ocean stretch: the Pacific or the Atlantic."
+    },
+    "swim-sea-10": {
+      "name": "Sea Legs",
+      "desc": "Swim 10 km at sea."
+    },
+    "swim-sea-100": {
+      "name": "Open Water",
+      "desc": "Swim 100 km at sea."
+    },
+    "swim-sea-1000": {
+      "name": "Poseidon",
+      "desc": "Swim 1,000 km at sea."
+    },
+    "streak-3": {
+      "name": "Warming Up",
+      "desc": "Be active 3 days in a row."
+    },
+    "streak-7": {
+      "name": "Full Week",
+      "desc": "Be active 7 days in a row."
+    },
+    "streak-30": {
+      "name": "Unstoppable",
+      "desc": "Be active 30 days in a row."
+    },
+    "early-bird": {
+      "name": "Early Bird",
+      "desc": "Start 10 activities before 7:00."
+    },
+    "night-owl": {
+      "name": "Night Owl",
+      "desc": "Start 10 activities after 21:00."
+    },
+    "weekly-warrior": {
+      "name": "Weekly Warrior",
+      "desc": "Be active every week for 3 months (13 weeks)."
+    },
+    "elev-mont-blanc": {
+      "name": "Mont Blanc",
+      "desc": "Climb 4,808 m in total – the height of Mont Blanc."
+    },
+    "elev-kilimanjaro": {
+      "name": "Kilimanjaro",
+      "desc": "Climb 5,895 m in total – the height of Kilimanjaro."
+    },
+    "elev-everest": {
+      "name": "Everest",
+      "desc": "Climb 8,849 m in total – the height of Mount Everest."
+    },
+    "country-first": {
+      "name": "Passport Stamped",
+      "desc": "Cross your first border."
+    },
+    "country-10": {
+      "name": "Globetrotter",
+      "desc": "Visit 10 countries."
+    },
+    "country-25": {
+      "name": "World Citizen",
+      "desc": "Visit 25 countries."
+    },
+    "country-50": {
+      "name": "Fifty Flags",
+      "desc": "Visit 50 countries."
+    },
+    "continent-europe": {
+      "name": "Europe",
+      "desc": "Travel in Europe."
+    },
+    "continent-asia": {
+      "name": "Asia",
+      "desc": "Reach Asia."
+    },
+    "continent-africa": {
+      "name": "Africa",
+      "desc": "Reach Africa."
+    },
+    "continent-north-america": {
+      "name": "North America",
+      "desc": "Reach North America."
+    },
+    "continent-south-america": {
+      "name": "South America",
+      "desc": "Reach South America."
+    },
+    "continent-oceania": {
+      "name": "Oceania",
+      "desc": "Reach Oceania (Hawaii)."
+    },
+    "ocean-atlantic": {
+      "name": "Atlantic Crossing",
+      "desc": "Cross the Atlantic Ocean."
+    },
+    "ocean-pacific": {
+      "name": "Pacific Crossing",
+      "desc": "Cross the Pacific Ocean – both stretches."
+    },
+    "ocean-indian": {
+      "name": "Indian Ocean",
+      "desc": "Cross the Arabian Sea in the Indian Ocean."
+    },
+    "dateline": {
+      "name": "Time Traveller",
+      "desc": "Cross the International Date Line."
+    },
+    "equator": {
+      "name": "Hemisphere Hopper",
+      "desc": "Cross the equator."
+    },
+    "halfway": {
+      "name": "Halfway Around",
+      "desc": "Travel half of the World Tour."
+    },
+    "around-the-world": {
+      "name": "Around the World",
+      "desc": "Complete the World Tour and come home."
+    },
+    "true-legend": {
+      "name": "True Legend",
+      "desc": "Finish the whole journey at 1:1, with no ferry factor and no scale change."
+    },
+    "pure-runner": {
+      "name": "Pure Runner",
+      "desc": "Finish the journey with only running on land."
+    },
+    "no-shortcuts": {
+      "name": "No Shortcuts",
+      "desc": "Finish the journey without changing the scale."
+    },
+    "fish": {
+      "name": "Fish",
+      "desc": "Swim every single sea crossing."
+    },
+    "phileas-fogg": {
+      "name": "Phileas Fogg",
+      "desc": "Around the world in 80 days."
+    }
+  },
+  "achievements": {
+    "title": "Achievements",
+    "unlocked": "{n} of {total} unlocked",
+    "earned": "Earned {date}",
+    "locked": "Locked",
+    "hiddenName": "Secret achievement",
+    "hiddenDesc": "Keep travelling to find out…",
+    "newOne": "Achievement unlocked!",
+    "category": {
+      "running": "Running",
+      "cycling": "Cycling",
+      "swimming": "Swimming",
+      "habits": "Habits",
+      "elevation": "Elevation",
+      "journey": "Journey",
+      "choices": "Choices",
+      "hidden": "Secret"
+    },
+    "more": "…and {n} more achievements unlocked!",
+    "show": "Show"
+  },
+  "stats": {
+    "tab": {
+      "overview": "Overview",
+      "achievements": "Achievements",
+      "log": "Activity log"
+    },
+    "forecast": "Forecast",
+    "forecastLine": "At your current pace you'll be back in {city} around {date}.",
+    "forecastSea": "With the {mode} on this crossing: back in {city} around {date}.",
+    "forecastNever": "At your current pace you won't get home – add some {what}.",
+    "forecastNoData": "No activities in the last 4 weeks, so no forecast yet.",
+    "forecastBasis": "Based on your last 4 weeks: {km}/week.",
+    "finishedOn": "You came home on {date} after {days} days.",
+    "goal": "Weekly goal",
+    "goalText": "{done} of {goal} this week",
+    "goalHint": "Suggested from your 8-week average. Adjust:",
+    "goalLess": "Lower the weekly goal",
+    "goalMore": "Raise the weekly goal",
+    "chart": "Kilometres",
+    "perWeek": "Per week",
+    "perMonth": "Per month",
+    "real": "Real km",
+    "map": "Map km",
+    "table": "Show as table",
+    "period": "Period",
+    "total": "Total",
+    "chartLabel": "{metric} {period}, by sport",
+    "records": "Records",
+    "longestRun": "Longest run",
+    "longestRide": "Longest ride",
+    "longestSwim": "Longest swim",
+    "bestWeek": "Best week",
+    "paceRun": "Average running pace",
+    "speedRide": "Average riding speed",
+    "paceSwim": "Average swim pace",
+    "streak": "Current streak",
+    "bestStreak": "Best streak",
+    "days": "{n} days",
+    "none": "–",
+    "split": "How you travelled",
+    "splitText": "Share of the map km so far.",
+    "sport": {
+      "run": "Running",
+      "ride": "Cycling",
+      "swim": "Swimming",
+      "ferry": "Ferry"
+    },
+    "weekOf": "Week of {date}"
+  },
+  "hall": {
+    "title": "Hall of Journeys",
+    "empty": "Finished journeys are kept here.",
+    "line": "{start} {direction} · {scale} · cycling {cycling} · {sea}",
+    "took": "{days} days · finished {date}",
+    "newJourney": "Start a new journey"
+  },
+  "replay": {
+    "start": "Replaying your journey…",
+    "stop": "Stop replay",
+    "done": "That was your journey so far!",
+    "nothing": "Nothing to replay yet – go for a run!"
   }
 }

@@ -13,7 +13,7 @@ Mobile-first PWA · plain HTML/CSS/ES modules · no build step · GitHub Pages �
 | 3 | Strava: Worker, OAuth, sync, rate limits, webhook, disconnect/delete | ✅ done (needs your Strava app + Cloudflare deploy) |
 | 4 | Sea legs: Ferry/Swim dialog, switching, Harbour km, map styles | ✅ done |
 | 5 | Experience: post-sync animation, postcards, sights, passport, borders, journal | ✅ done |
-| 6 | Achievements, statistics, forecast, replay | – |
+| 6 | Achievements, statistics, forecast, replay | ✅ done |
 | 7 | Release: privacy/terms, polish, offline, accessibility, Lighthouse, README | – |
 
 ## Run and test locally
@@ -150,10 +150,16 @@ js/
   map/animate.js       marker animation along the route with the camera following
   wiki/wiki.js         Wikipedia summary + geosearch, cached in IndexedDB
   core/time.js         time zone offsets, local hour, day/night
+  game/achievements.js evaluates data/achievements.json (pure, with unlock dates)
+  game/stats.js        weekly/monthly series, records, travel split, forecast, weekly goal (pure)
+  ui/charts.js         SVG stacked columns, share bar and progress ring (no library)
+  ui/stats-view.js     Stats tab: overview, achievements, activity log
+  map/replay.js        "Replay journey" in about 20 seconds
 data/routes/world-tour.json   the World Tour (one stop per line)
 data/land-110m.geojson        offline base map (Natural Earth, public domain)
 data/greetings.json           local greeting per country ("Merhaba!")
 data/seas.json                depth and wildlife facts per sea crossing
+data/achievements.json        51 achievements (rules + parameters; text in i18n)
 i18n/en.json                  all UI text
 icons/                        app icons (SVG + PNG, maskable)
 vendor/leaflet-1.9.4/         Leaflet, pinned and vendored (works offline)
@@ -239,6 +245,17 @@ Oceania (Sydney, Auckland) is prepared as a later extension: the engine takes an
 38. **Passport:** one stamp per country (four stamp shapes and seven ink colours, chosen from the country code, so a country always looks the same), sea stamps ("Crossed by ferry / swimming / ferry + swim"), countries X/Y, continents, time zone changes and the date line. Continents are counted from the stops actually visited (the US has stops in both North America and Oceania).
 39. **Journal:** newest first, grouped by day, showing activities, arrivals, borders, coasts, halfway points, crossings, ferry/swim choices, time zones, the date line, the equator, scale changes and spotted sights. It shows the 150 newest entries.
 40. **Scale change** is in More → Change scale. It recalculates the whole journey and is logged in `scaleHistory` (journal + More: "Explorer → Marathoner, 3 Mar 2027"). The ferry factor follows the new scale's default unless the player had a custom one. After a scale change, the current events are marked as seen, so old arrivals don't pop up as new postcards.
+
+41. **51 achievements** in `data/achievements.json`. Each has a `rule` (single, total, swimCrossing, seaSwim, streak, timeOfDay, weeks, elevation, countries, continent, ocean, event, trueLegend, pureRunner, noShortcuts, fish, finishWithin) and parameters, so new ones can be added without code. Names and descriptions are in `i18n/en.json` (`achievement.<id>`); a test checks that every achievement has both.
+42. **Achievements count the journey's activities** (from the start date, sports that count for this journey). Each achievement gets the date it was earned from the activity or event that unlocked it, so a recalculation (new scale, re-sync) gives the same dates. Cycling achievements are hidden when cycling is off. "Phileas Fogg" stays a secret until earned.
+43. **Interpretations:** "first country" = first border into a new country; "10/25/50 countries" includes the home country; the home continent is unlocked from the start; "Ocean Swimmer" = swimming the Atlantic crossing or one of the two Pacific stretches; "every ocean" = one achievement each for the Atlantic, Pacific (both stretches) and Indian Ocean (Arabian Sea); "True Legend" = finished at 1:1, ferry factor ×1 and no scale change; "Pure Runner" = no land km by cycling; "Phileas Fogg" = from the first counted km to home in ≤ 80 days. Early Bird/Night Owl use the activity's local start time (before 07:00 / from 21:00).
+44. **New achievements** are shown as cards after the other moments – at most 3, then a toast "…and N more". Shown ids are remembered per journey.
+45. **Forecast** uses the last 4 weeks (as the spec says), the chosen scale, the ferry factor and the planned mode for each remaining sea ("ask" is estimated as ferry). On a sea leg it shows two dates: with the ferry and with swimming for the current crossing.
+46. **Weekly goal:** suggested from the 8-week average of counted km, rounded up to 5 km; the player can adjust it in steps of 5 km (stored on the journey).
+47. **Charts** are plain SVG: stacked columns per week (12 weeks) or month (12 months), real km or map km, with a legend, hover/focus tooltips and a table view. The sport colours for charts were checked with a colour-blindness validator; the run/ride pair sits in the "allowed with secondary encoding" band, so charts always have a legend, 2px gaps between segments and a table view.
+48. **Replay** draws the travelled track again over about 20 seconds with the camera following (6 seconds and a fixed camera with `prefers-reduced-motion`), and shows the date as it goes. It can be stopped at any time.
+49. **Hall of Journeys** (More tab): when a journey is finished it is saved with its choices (start, direction, cycling, sea default, scale and scale changes) and how many days it took.
+50. **Dates** are always written as "2 Dec 2026" with fixed month names (some browsers write "Sept" in British English).
 
 ## Open items
 

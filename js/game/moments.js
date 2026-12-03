@@ -3,7 +3,7 @@
 
 export const eventKey = (e) => `${e.type}:${e.stopId ?? e.crossing ?? e.toward ?? ''}:${Math.round(e.km ?? 0)}`;
 
-const SHOWN = new Set(['arrive', 'border', 'crossed', 'sea-halfway', 'dateline', 'equator', 'finish']);
+const SHOWN = new Set(['arrive', 'border', 'crossed', 'sea-halfway', 'dateline', 'equator', 'journey-halfway', 'finish']);
 const MAX = 6;
 
 /**
@@ -17,8 +17,8 @@ export function selectMoments(events, seen) {
   const arrivals = fresh.filter((e) => e.type === 'arrive');
   if (arrivals.length > 3) {
     // a big jump (first import, long holiday): one summary + the latest postcard
-    const out = [{ kind: 'summary', cities: arrivals.length, countries: fresh.filter((e) => e.type === 'border' && e.first).length }];
-    for (const e of fresh) if (e.type === 'crossed' || e.type === 'dateline' || e.type === 'equator') out.push({ kind: e.type, event: e });
+    const out = [{ kind: 'summary', cities: arrivals.length, countries: fresh.filter((e) => e.type === 'border' && e.first).length, seas: fresh.filter((e) => e.type === 'crossed').length }];
+    for (const e of fresh) if (['dateline', 'equator', 'journey-halfway'].includes(e.type)) out.push({ kind: e.type, event: e });
     const fin = fresh.find((e) => e.type === 'finish');
     out.push(fin ? { kind: 'finish', event: fin } : { kind: 'postcard', event: arrivals[arrivals.length - 1] });
     return out.length > MAX ? [...out.slice(0, MAX - 1), out[out.length - 1]] : out;

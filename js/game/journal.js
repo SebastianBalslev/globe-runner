@@ -44,6 +44,9 @@ export function buildJournal(state, { scaleHistory = [], sights = [], startedAt 
       case 'timezone':
         out.push({ ...base, kind: 'timezone', icon: '🕐', key: 'journal.timezone', vars: { delta: (e.deltaHours > 0 ? '+' : '') + e.deltaHours } });
         break;
+      case 'journey-halfway':
+        out.push({ ...base, kind: 'milestone', icon: '🌍', key: 'journal.halfwayWorld', vars: {} });
+        break;
       case 'finish':
         out.push({ ...base, kind: 'finish', icon: '🏁', key: 'journal.finish', vars: { city: start.name } });
         break;
