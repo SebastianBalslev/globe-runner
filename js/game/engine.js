@@ -124,7 +124,13 @@ export function computeJourney(activities, settings, legChoices = [], route) {
       events.push({ type: 'crossed', crossing: leg.crossing, how, at });
       // harbour km left for this crossing can no longer be used
       for (let i = harbour.length - 1; i >= 0; i--) {
-        if (harbour[i].crossing === leg.crossing) unusedHarbour.unshift(...harbour.splice(i, 1));
+        if (harbour[i].crossing !== leg.crossing) continue;
+        const [h] = harbour.splice(i, 1);
+        unusedHarbour.unshift(h);
+        const r = results.get(h.activityId);
+        r.harbourKm -= h.realKm;
+        r.unusedKm += h.realKm;
+        r.reason ??= 'harbour-unused';
       }
     }
     if (legIdx >= legs.length) {

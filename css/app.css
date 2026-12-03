@@ -247,3 +247,39 @@ button { font: inherit; color: inherit; }
 .toast-action { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .strava-connect.asset { background: none; padding: 0; width: auto; min-height: 0; }
 .strava-connect.asset img { display: block; height: 48px; }
+
+/* ---------- sea legs ---------- */
+.sea-row { flex-wrap: wrap; }
+.sea-row.awaiting { background: color-mix(in srgb, var(--landmark, #c98a1b) 18%, transparent); }
+.sea-where { flex: 1 1 auto; min-width: 0; }
+.sea-harbour { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.btn.small { min-height: 34px; padding: 0 12px; font-size: 14px; }
+.dialog-title { margin: 0 0 8px; font-size: 20px; line-height: 1.25; }
+.sea-dialog .small, .muted.small { font-size: 13px; margin: 8px 0; }
+.sea-opts { display: grid; gap: 10px; margin: 12px 0; }
+.sea-opt {
+  display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%;
+  padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper-2);
+  color: var(--ink); font: inherit; cursor: pointer;
+}
+.sea-opt:hover, .sea-opt:focus-visible { border-color: var(--track-land); }
+.sea-opt-icon { font-size: 28px; line-height: 1; }
+.sea-opt-body { display: grid; gap: 3px; font-size: 14px; }
+.sea-opt-body strong { font-size: 16px; }
+.sea-opt-rule { color: var(--muted); }
+.sea-opt-harbour { color: var(--track-ferry); font-weight: 600; }
+.crossing-badge { white-space: nowrap;
+  display: grid; place-items: center; font-size: 14px; border-radius: 50%;
+  background: var(--paper-2); border: 1px solid var(--line); box-shadow: var(--shadow); opacity: 0.85;
+}
+.crossing-badge.done { opacity: 1; border-color: var(--stamp); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 10px 0; }
+.stat { display: grid; gap: 2px; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--line) 30%, transparent); }
+.stat-value { font-size: 20px; font-weight: 700; }
+.stat-label { font-size: 12px; color: var(--muted); }
+.sea-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
+.sea-list li { display: grid; grid-template-columns: 3em 1fr auto; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+.sea-list li.done { color: var(--ink); }
+.sea-list small { color: var(--muted); }
+.sea-status { font-size: 13px; }
+.sea-icon { white-space: nowrap; font-size: 13px; }

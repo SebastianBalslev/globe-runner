@@ -11,7 +11,7 @@ Mobile-first PWA · plain HTML/CSS/ES modules · no build step · GitHub Pages �
 | 1 | Foundation: PWA shell, route data, world map with route (incl. antimeridian), game engine `computeJourney` with tests, demo data | ✅ done |
 | 2 | Onboarding: start city, direction, cycling, water crossings, scale, summary | ✅ done |
 | 3 | Strava: Worker, OAuth, sync, rate limits, webhook, disconnect/delete | ✅ done (needs your Strava app + Cloudflare deploy) |
-| 4 | Sea legs: Ferry/Swim dialog, switching, Harbour km, map styles | – |
+| 4 | Sea legs: Ferry/Swim dialog, switching, Harbour km, map styles | ✅ done |
 | 5 | Experience: post-sync animation, postcards, sights, passport, borders, journal | – |
 | 6 | Achievements, statistics, forecast, replay | – |
 | 7 | Release: privacy/terms, polish, offline, accessibility, Lighthouse, README | – |
@@ -130,7 +130,7 @@ js/
   game/route.js        route → legs for a start city and direction
   game/engine.js       computeJourney(activities, settings, legChoices, route) → state
   game/demo.js         demo data generator
-  game/estimate.js     weekly volume (last 8 weeks) and duration estimates per scale
+  game/estimate.js     weekly volume (last 8 weeks), duration estimates per scale and per crossing
   storage/db.js        IndexedDB: journeys, activities (minimal fields), meta
   ui/dom.js            tiny DOM helpers, radio cards, confirm dialog
   ui/onboarding.js     the onboarding flow
@@ -140,8 +140,8 @@ js/
   strava/api.js        REST calls (Bearer header, rate-limit headers, 401/429)
   strava/sync.js       incremental sync with 7-day re-fetch
   map/map.js           Leaflet setup (tiles or offline base map)
-  map/layers.js        route, travelled track, stops, player
-  (strava/, ui/ … from phase 2)
+  map/layers.js        route, travelled track (land solid, ferry dashed, swim wavy), stops, crossing badges, player
+  ui/sea.js            coast dialog (ferry or swim), switching mid-crossing, sea stats
 data/routes/world-tour.json   the World Tour (one stop per line)
 data/land-110m.geojson        offline base map (Natural Earth, public domain)
 i18n/en.json                  all UI text
@@ -210,8 +210,14 @@ Oceania (Sydney, Auckland) is prepared as a later extension: the engine takes an
 20. **The activity name is not stored** (not in the minimal list). The log shows sport type, date and distance.
 21. **Stats tab** holds the activity log until statistics arrive in phase 6.
 22. **Toast messages** for sync results and errors, in friendly English.
+23. **Coast dialog** appears when the journey is "awaiting a choice": on app open and after a sync, once per crossing per app session. "Decide later" closes it; the panel keeps a *Choose* button and the km keep collecting in the harbour.
+24. **A choice is timestamped "now".** Activities dated before the choice are replayed first (and parked in the harbour), then the choice uses them. An activity uploaded late but dated before a switch counts in the mode that was active at its date – this keeps the engine deterministic.
+25. **Switching** offers only the other mode, with an estimate for the rest of the crossing and the harbour km it would use. Progress is never lost.
+26. **Crossing estimates** use the last 8 weeks of the journey's own activities: ferry = (run + ride if on) × scale × ferry factor, swim = swim × scale. If the harbour already covers the rest, the dialog says "Right away".
+27. **Map styles:** travelled land solid, ferry dashed, swim as a wavy line (a sine wave in screen pixels, rebuilt on zoom). Remaining sea legs are dashed (ferry planned), thin wavy (swim planned) or dotted (undecided). Badges are shown only for finished crossings and the current one, to keep the world view tidy.
+28. **Unused harbour km:** when a crossing is finished in another mode, the km left in its harbour are marked on the activity as "Not used – the crossing was finished in another mode".
+29. **Sea stats** (crossings done, ferried, swum, mixed, swim km at sea, and a list of all 16 crossings) are on the Stats tab. A crossing is "mixed" when both modes moved you across it.
 
 ## Open items
 
-- The GitHub repo `SebastianBalslev/globe-runner` does not exist yet. Create it empty and the code can be pushed.
 - Custom domain: recommended before the Strava review (it gives a stable callback domain and looks more serious). This is decided in phase 7.

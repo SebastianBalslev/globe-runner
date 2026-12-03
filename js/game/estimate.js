@@ -48,10 +48,22 @@ export function estimateWeeks(route, weekly, settings) {
 
 /** Human duration as an i18n key + value: about N weeks / months / years. */
 export function durationParts(weeks) {
+  const d = durationPartsRaw(weeks);
+  return d.n === 1 ? { key: d.key.replace(/s$/, ''), n: 1 } : d;
+}
+
+function durationPartsRaw(weeks) {
   if (!Number.isFinite(weeks) || weeks <= 0) return { key: weeks <= 0 ? 'duration.now' : 'duration.never', n: 0 };
   if (weeks < 1) return { key: 'duration.days', n: Math.max(1, Math.round(weeks * 7)) };
   if (weeks < 9) return { key: 'duration.weeks', n: Math.round(weeks) };
   const months = weeks / 4.345;
   if (months < 24) return { key: 'duration.months', n: Math.round(months) };
   return { key: 'duration.years', n: Math.round(weeks / 52.18) };
+}
+
+/** Weeks to cross the rest of a sea crossing by ferry and by swimming. */
+export function crossingEstimate(remainingKm, weekly, settings) {
+  const ferryRate = ['run', 'ride'].reduce((x, g) => (g === 'ride' && !settings.countCycling ? x : x + (weekly[g] || 0) * multiplier(g, 'ferry', settings)), 0);
+  const swimRate = (weekly.swim || 0) * multiplier('swim', 'swim', settings);
+  return { ferryWeeks: remainingKm / ferryRate, swimWeeks: remainingKm / swimRate };
 }

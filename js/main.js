@@ -13,10 +13,11 @@ import { renderPanel } from './ui/panel.js';
 import { renderActivityLog } from './ui/activity-log.js';
 import { renderMore } from './ui/more.js';
 import { toast } from './ui/toast.js';
+import { seaDialog, withChoice, renderSeaStats } from './ui/sea.js';
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const app = { route: null, land: null, journey: null, state: null, map: null, layers: null, player: null };
+const app = { route: null, land: null, journey: null, state: null, acts: [], map: null, layers: null, player: null, prompted: new Set() };
 
 async function loadJSON(path) {
   const res = await fetch(new URL(`../${path}`, import.meta.url));
@@ -48,13 +49,15 @@ async function journeyActivities() {
 
 async function render() {
   const acts = await journeyActivities();
+  app.acts = acts;
   app.state = computeJourney(acts, app.journey.settings, app.journey.legChoices, app.route);
   window.__journey = app.state; // handy for debugging in the console
   app.layers?.remove();
   app.player?.remove();
-  app.layers = drawJourney(app.map, app.state);
+  app.layers = drawJourney(app.map, app.state, { onCrossingClick: (c) => app.state.currentCrossing?.id === c.id && openSeaDialog() });
   app.player = drawPlayer(app.map, app.state, t('map.you'));
-  renderPanel(app.state);
+  renderPanel(app.state, { onSea: openSeaDialog });
+  renderSeaStats($('sea-stats'), app.state);
   renderActivityLog($('activity-log'), app.state);
   const strava = {
     connected: await auth.isConnected(),
@@ -64,6 +67,26 @@ async function render() {
   };
   renderMore($('view-more'), { state: app.state, journey: app.journey, strava });
   await renderSyncButton(strava);
+}
+
+/** Coast dialog (choose) or switch dialog (mid-crossing). */
+async function openSeaDialog() {
+  const c = app.state.currentCrossing;
+  if (!c || document.querySelector('dialog[open]')) return;
+  const mode = await seaDialog(app.state, app.acts);
+  if (!mode || mode === c.mode) return;
+  app.journey = withChoice(app.journey, c.id, mode);
+  await db.putJourney(app.journey);
+  await render();
+  toast(t(c.mode ? 'toastSea.switched' : 'toastSea.chosen', { mode: t(`mode.${mode}`), sea: c.name }));
+}
+
+/** Ask at the coast once per crossing per app session. */
+function maybePromptCoast() {
+  const c = app.state.currentCrossing;
+  if (app.state.status !== 'awaiting-choice' || app.prompted.has(c.id)) return;
+  app.prompted.add(c.id);
+  openSeaDialog();
 }
 
 async function renderSyncButton(strava) {
@@ -98,6 +121,7 @@ async function doSync({ manual = false } = {}) {
       }
     } else {
       await render();
+      maybePromptCoast();
       const gained = app.state.traveledKm - before.traveledKm;
       const changes = r.added + r.updated + r.deleted;
       toast(changes ? t('sync.done', { n: r.added, km: Math.round(gained).toLocaleString('en-GB') }) : t('sync.nothingNew'));
@@ -171,6 +195,7 @@ async function main() {
   setupTabs();
   await render();
 
+  maybePromptCoast();
   if (justConnected) toast(t('strava.connectedToast'));
   if (await db.getMeta('needsReconnect')) {
     toast(t('sync.authLost'), { action: t('strava.reconnectShort'), onAction: () => auth.startAuth(), duration: 0, tone: 'warn' });

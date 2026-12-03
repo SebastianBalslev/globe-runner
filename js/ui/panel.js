@@ -15,7 +15,7 @@ export function weekTotals(state, now = new Date()) {
   return out;
 }
 
-export function renderPanel(state, units = 'km') {
+export function renderPanel(state, { units = 'km', onSea } = {}) {
   if (state.finished) {
     $('next-name').textContent = t('panel.finished', { city: state.legs[0].from.name });
     $('next-km').textContent = '';
@@ -29,11 +29,27 @@ export function renderPanel(state, units = 'km') {
   if (state.currentCrossing) {
     const c = state.currentCrossing;
     seaRow.hidden = false;
+    seaRow.classList.toggle('awaiting', !c.mode);
     const where = document.createElement('span');
-    where.textContent = `${t('panel.atSea', { sea: c.name })} · ${formatDistance(c.remainingKm, units)}`;
-    const mode = document.createElement('strong');
-    mode.textContent = c.mode ? t(c.mode === 'ferry' ? 'panel.byFerry' : 'panel.bySwim') : t('panel.awaitingChoice');
-    seaRow.replaceChildren(where, mode);
+    where.className = 'sea-where';
+    const mode = c.mode ? t(c.mode === 'ferry' ? 'panel.byFerry' : 'panel.bySwim') : t('panel.awaitingChoice');
+    where.textContent = `${t('panel.atSea', { sea: c.name })} · ${formatDistance(c.remainingKm, units)} · ${mode}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn small';
+    btn.id = 'btn-sea';
+    const other = c.mode === 'ferry' ? 'swim' : 'ferry';
+    btn.textContent = c.mode ? t('panel.switchTo', { mode: t(`mode.${other}`) }) : t('panel.choose');
+    btn.addEventListener('click', () => onSea?.());
+    const kids = [where, btn];
+    const waiting = state.harbour.filter((x) => x.crossing === c.id).reduce((sum, x) => sum + x.realKm, 0);
+    if (waiting > 0) {
+      const hb = document.createElement('span');
+      hb.className = 'sea-harbour';
+      hb.textContent = t('panel.harbour', { km: formatDistance(waiting, units) });
+      kids.push(hb);
+    }
+    seaRow.replaceChildren(...kids);
   } else {
     seaRow.hidden = true;
   }

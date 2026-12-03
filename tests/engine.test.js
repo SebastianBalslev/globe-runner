@@ -129,6 +129,10 @@ test('Harbour km that never count are reported as unused when the crossing is fi
   assert.equal(s.harbour.length, 0);
   assert.equal(s.unusedHarbour.length, 1);
   near(s, s.unusedHarbour[0].realKm, 20);
+  const run = s.activities.find((a) => a.sportType === 'Run');
+  assert.equal(run.status, 'partial'); // its land part counted, the parked 20 km were never used
+  near(run.unusedKm, 20);
+  assert.equal(run.reason, 'harbour-unused');
   assert.equal(s.sea.swum, 1);
   assert.equal(s.byCrossing, undefined);
   assert.equal(s.sea.byCrossing.sea1, 'swim');

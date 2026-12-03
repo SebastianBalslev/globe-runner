@@ -30,7 +30,10 @@
     "switchMode": "Switch",
     "awaitingChoice": "At the coast – choose ferry or swim",
     "finished": "Journey complete! Welcome home to {city}.",
-    "syncing": "Syncing…"
+    "syncing": "Syncing…",
+    "switchTo": "Switch to {mode}",
+    "choose": "Choose",
+    "harbour": "⚓ {km} waiting in the harbour"
   },
   "sport": {
     "run": "Run",
@@ -49,7 +52,9 @@
     "not-on-land": "Doesn't count on this leg",
     "not-in-mode": "Doesn't count on this leg",
     "before-start": "Before your journey started",
-    "journey-complete": "Journey already complete"
+    "journey-complete": "Journey already complete",
+    "harbour-unused": "Not used – the crossing was finished in another mode",
+    "harbour": "Waiting in the harbour"
   },
   "scale": {
     "legend": {
@@ -90,7 +95,7 @@
   },
   "placeholder": {
     "passport": "Your passport with country stamps arrives in a later version.",
-    "stats": "Statistics arrive in a later version."
+    "stats": "More statistics arrive in a later version."
   },
   "error": {
     "offline": "You're offline. Showing your last synced journey.",
@@ -194,7 +199,11 @@
     "months": "about {n} months",
     "years": "about {n} years",
     "never": "never",
-    "now": "right away"
+    "now": "right away",
+    "day": "about 1 day",
+    "week": "about 1 week",
+    "month": "about 1 month",
+    "year": "about 1 year"
   },
   "more": {
     "journey": "Your journey",
@@ -257,5 +266,46 @@
     "Walk": "Walk",
     "Hike": "Hike",
     "EBikeRide": "E-bike ride"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "seaDialog": {
+    "title": "You have reached the coast of {country}",
+    "text": "Ahead lies the {sea}: {km} to {to}. Take the ferry or swim?",
+    "switchTitle": "Switch on the {sea}?",
+    "switchText": "You have crossed {done}; {left} remain. Your progress is kept.",
+    "estimate": "Rest of the crossing: {duration}",
+    "ferryRule": "Runs (and rides, if on) count ×{factor} at sea.",
+    "swimRule": "Only swims count, 1:1. For the brave.",
+    "ferryNever": "Not possible at your current volume.",
+    "swimNever": "Never at your current volume – you need swims.",
+    "harbourUse": "Uses {km} from the harbour right away",
+    "harbourWaiting": "⚓ {km} is waiting in the harbour and will be used by the mode you pick.",
+    "basis": "Estimates are based on your last 8 weeks.",
+    "noHistory": "No activities in the last 8 weeks, so no estimate yet.",
+    "canSwitch": "You can switch at any time – progress is kept.",
+    "later": "Decide later",
+    "instant": "Right away – your harbour km cover the rest"
+  },
+  "seaStats": {
+    "title": "At sea",
+    "crossed": "Crossings done",
+    "ferried": "By ferry",
+    "swum": "Swum",
+    "mixed": "Mixed",
+    "swimKm": "Swum at sea (real km)",
+    "status": {
+      "ferry": "Ferried",
+      "swim": "Swum",
+      "mixed": "Mixed",
+      "now": "Crossing now",
+      "ahead": "Ahead"
+    }
+  },
+  "toastSea": {
+    "chosen": "{mode} it is! Bon voyage across the {sea}.",
+    "switched": "Switched to {mode}. Progress kept."
   }
 }

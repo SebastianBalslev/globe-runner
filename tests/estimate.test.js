@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { weeklyFromHistory, estimateWeeks, durationParts } from '../js/game/estimate.js';
+import { weeklyFromHistory, estimateWeeks, durationParts, crossingEstimate } from '../js/game/estimate.js';
 import { buildLegs } from '../js/game/route.js';
 import { worldTour } from './helpers.js';
 
@@ -48,4 +48,13 @@ test('duration wording', () => {
   assert.deepEqual(durationParts(6), { key: 'duration.weeks', n: 6 });
   assert.deepEqual(durationParts(43), { key: 'duration.months', n: 10 });
   assert.equal(durationParts(2140).key, 'duration.years');
+});
+
+test('crossing estimate: ferry uses running (+cycling) × scale × ferry factor, swim uses swims × scale', () => {
+  const e = crossingEstimate(6000, { run: 30, ride: 50, swim: 2 }, { scale: 10, ferryFactor: 3, countCycling: false });
+  assert.ok(Math.abs(e.ferryWeeks - 6000 / 900) < 1e-9);
+  assert.ok(Math.abs(e.swimWeeks - 6000 / 20) < 1e-9);
+  const c = crossingEstimate(6000, { run: 30, ride: 50, swim: 0 }, { scale: 10, ferryFactor: 3, countCycling: true });
+  assert.ok(Math.abs(c.ferryWeeks - 6000 / 2400) < 1e-9);
+  assert.equal(c.swimWeeks, Infinity);
 });
