@@ -12,7 +12,7 @@ Mobile-first PWA · plain HTML/CSS/ES modules · no build step · GitHub Pages �
 | 2 | Onboarding: start city, direction, cycling, water crossings, scale, summary | ✅ done |
 | 3 | Strava: Worker, OAuth, sync, rate limits, webhook, disconnect/delete | ✅ done (needs your Strava app + Cloudflare deploy) |
 | 4 | Sea legs: Ferry/Swim dialog, switching, Harbour km, map styles | ✅ done |
-| 5 | Experience: post-sync animation, postcards, sights, passport, borders, journal | – |
+| 5 | Experience: post-sync animation, postcards, sights, passport, borders, journal | ✅ done |
 | 6 | Achievements, statistics, forecast, replay | – |
 | 7 | Release: privacy/terms, polish, offline, accessibility, Lighthouse, README | – |
 
@@ -142,8 +142,18 @@ js/
   map/map.js           Leaflet setup (tiles or offline base map)
   map/layers.js        route, travelled track (land solid, ferry dashed, swim wavy), stops, crossing badges, player
   ui/sea.js            coast dialog (ferry or swim), switching mid-crossing, sea stats
+  ui/postcard.js       full-screen moments: postcards, border welcomes, sea stamps, sights, sea facts
+  ui/passport.js       Passport tab: stamps, postcard album, journal
+  ui/stamps.js         vintage SVG stamps generated from country code + date
+  game/journal.js      journal timeline + passport summary (pure)
+  game/moments.js      which moments to show after a sync, the "You ran … → … closer to …" line (pure)
+  map/animate.js       marker animation along the route with the camera following
+  wiki/wiki.js         Wikipedia summary + geosearch, cached in IndexedDB
+  core/time.js         time zone offsets, local hour, day/night
 data/routes/world-tour.json   the World Tour (one stop per line)
 data/land-110m.geojson        offline base map (Natural Earth, public domain)
+data/greetings.json           local greeting per country ("Merhaba!")
+data/seas.json                depth and wildlife facts per sea crossing
 i18n/en.json                  all UI text
 icons/                        app icons (SVG + PNG, maskable)
 vendor/leaflet-1.9.4/         Leaflet, pinned and vendored (works offline)
@@ -217,6 +227,18 @@ Oceania (Sydney, Auckland) is prepared as a later extension: the engine takes an
 27. **Map styles:** travelled land solid, ferry dashed, swim as a wavy line (a sine wave in screen pixels, rebuilt on zoom). Remaining sea legs are dashed (ferry planned), thin wavy (swim planned) or dotted (undecided). Badges are shown only for finished crossings and the current one, to keep the world view tidy.
 28. **Unused harbour km:** when a crossing is finished in another mode, the km left in its harbour are marked on the activity as "Not used – the crossing was finished in another mode".
 29. **Sea stats** (crossings done, ferried, swum, mixed, swim km at sea, and a list of all 16 crossings) are on the Stats tab. A crossing is "mixed" when both modes moved you across it.
+
+30. **New engine events** (all deterministic, with the route km where they happen): `border` (arriving at the first stop in another country; `first` marks a new country), `timezone` (standard UTC offset differs from the last land stop – daylight saving is ignored so the result never depends on the date), `dateline`, `equator` and `sea-halfway` (exact points on the route, found by bisection along the great circle).
+31. **Borders are detected at route stops**, as the spec suggests: "Welcome to Türkiye 🇹🇷" appears on arrival at the first stop in the new country.
+32. **Moments after a sync:** the marker travels from the old to the new position (1.5–6 s, camera follows; instant with `prefers-reduced-motion`). Then a line like "You ran 8.2 km and rode 40 km → 482 km closer to Istanbul", then postcards, welcomes, sea stamps and milestones. Events already shown are remembered per journey (`seen:<journeyId>` in IndexedDB), so nothing is shown twice.
+33. **Big jumps** (first import, holidays): more than 3 new places give one summary card ("You reached 14 new places and 11 new countries") plus the postcard of the latest place, so the player isn't buried in cards. Everything is still in the album and journal.
+34. **Postcards** use the Wikipedia REST summary (image + first 3 sentences) with a CC BY-SA attribution and a "Read more on Wikipedia" link. A postcard also shows local time with ☀️/🌙, the local greeting, the flag, a country stamp and how far you have travelled. Answers are cached in IndexedDB for 30 days and shown from cache offline.
+35. **Sights near you:** when the player has moved on to a new route segment (on land), Wikipedia geosearch (10 km radius) is called for the virtual position, and a toast offers "🔭 3 sights near you". The map also has a sights button. Lists, stations and administrative pages are filtered out. Sights the player opens are noted in the journal as "Spotted: …".
+36. **Privacy note for phase 7:** Wikipedia requests send the virtual map position and article titles to Wikipedia – never Strava data or anything about the player. This goes into the privacy policy.
+37. **Sea facts** (depth and wildlife) are hand-written in `data/seas.json` and only include well-known facts; where a reliable depth wasn't known, it is left out. The ⓘ button in the sea row opens them with the Wikipedia summary of the sea.
+38. **Passport:** one stamp per country (four stamp shapes and seven ink colours, chosen from the country code, so a country always looks the same), sea stamps ("Crossed by ferry / swimming / ferry + swim"), countries X/Y, continents, time zone changes and the date line. Continents are counted from the stops actually visited (the US has stops in both North America and Oceania).
+39. **Journal:** newest first, grouped by day, showing activities, arrivals, borders, coasts, halfway points, crossings, ferry/swim choices, time zones, the date line, the equator, scale changes and spotted sights. It shows the 150 newest entries.
+40. **Scale change** is in More → Change scale. It recalculates the whole journey and is logged in `scaleHistory` (journal + More: "Explorer → Marathoner, 3 Mar 2027"). The ferry factor follows the new scale's default unless the player had a custom one. After a scale change, the current events are marked as seen, so old arrivals don't pop up as new postcards.
 
 ## Open items
 

@@ -1,9 +1,10 @@
 // IndexedDB storage. All player data lives only in this browser.
 //   journeys   – {id, createdAt, status, source, settings, legChoices, scaleHistory, finishedAt?}
 //   activities – minimal activity fields (keyPath id)
-//   meta       – key/value (currentJourneyId, tokens later, preferences)
+//   meta       – key/value (currentJourneyId, tokens, seen moments, sights log)
+//   cache      – Wikipedia answers (not Strava data), {key, value, savedAt}
 const DB_NAME = 'globe-runner';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let dbPromise = null;
 
 function open() {
@@ -15,6 +16,7 @@ function open() {
       if (!db.objectStoreNames.contains('journeys')) db.createObjectStore('journeys', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('activities')) db.createObjectStore('activities', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+      if (!db.objectStoreNames.contains('cache')) db.createObjectStore('cache', { keyPath: 'key' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -49,6 +51,9 @@ export const getAllActivities = () => tx('activities', 'readonly', (s) => req2p(
 export const putActivities = (list) => tx('activities', 'readwrite', (s) => { for (const a of list) s.put(a); });
 export const deleteActivities = (ids) => tx('activities', 'readwrite', (s) => { for (const id of ids) s.delete(id); });
 export const clearActivities = () => tx('activities', 'readwrite', (s) => { s.clear(); });
+
+export const getCache = (key) => tx('cache', 'readonly', (s) => req2p(s.get(key)));
+export const putCache = (key, value) => tx('cache', 'readwrite', (s) => { s.put({ key, value, savedAt: Date.now() }); });
 
 export async function getCurrentJourney() {
   const id = await getMeta('currentJourneyId');

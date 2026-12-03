@@ -76,10 +76,14 @@ export function mergeActivities(stored, fetched, afterUnix) {
   const upserts = [];
   let added = 0;
   let updated = 0;
+  const newIds = [];
   for (const a of fetched) {
     seen.add(a.id);
     const old = byId.get(a.id);
-    if (!old) added++;
+    if (!old) {
+      added++;
+      newIds.push(a.id);
+    }
     else if (!sameActivity(old, a)) updated++;
     else continue;
     upserts.push(a);
@@ -88,7 +92,7 @@ export function mergeActivities(stored, fetched, afterUnix) {
   for (const a of byId.values()) {
     if (!seen.has(a.id) && Date.parse(a.start_date) >= fromMs) deletes.push(a.id);
   }
-  return { upserts, deletes, added, updated, deleted: deletes.length };
+  return { upserts, deletes, added, updated, deleted: deletes.length, newIds };
 }
 
 const sameActivity = (a, b) =>

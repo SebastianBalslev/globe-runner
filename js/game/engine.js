@@ -5,6 +5,7 @@
 import { buildLegs } from './route.js';
 import { eligibility, multiplier } from './rules.js';
 import { interpolateGreatCircle } from '../core/geo.js';
+import { standardOffsetMinutes } from '../core/time.js';
 
 const EPS = 1e-9;
 
@@ -41,10 +42,16 @@ export function computeJourney(activities, settings, legChoices = [], route) {
   const results = new Map();
   const track = []; // [{fromKm, toKm, mode}] travelled spans in map km, merged
 
+  const markers = routeMarkers(legs, crossings);
+  let markerIdx = 0;
+  let lastLand = legs[0].from; // last non-sea stop reached (for borders and time zones)
+  const pos = () => (finished ? totalKm : legs[legIdx].startKm + kmInLeg);
+  const emit = (e) => events.push({ ...e, km: pos() });
+
   const addCountry = (stop, at) => {
     if (!stop.iso || countries.includes(stop.iso)) return;
     countries.push(stop.iso);
-    events.push({ type: 'country', iso: stop.iso, country: stop.country, stopId: stop.id, at });
+    emit({ type: 'country', iso: stop.iso, country: stop.country, continent: stop.continent, stopId: stop.id, at });
   };
   addCountry(legs[0].from, null);
 
@@ -102,6 +109,11 @@ export function computeJourney(activities, settings, legChoices = [], route) {
       res.segments.push({ legIndex: leg.index, mode: legMode, realKm: realUsed, gameKm: used });
       res.countedRealKm += realUsed;
       res.gameKm += used;
+      const abs = leg.startKm + Math.min(kmInLeg, leg.km);
+      while (markerIdx < markers.length && markers[markerIdx].km <= abs + EPS) {
+        const { km, ...m } = markers[markerIdx++];
+        events.push({ ...m, km, at });
+      }
       if (kmInLeg >= leg.km - EPS) arrive(leg, at);
     }
     return { leftKm: 0, reason: null };
@@ -113,15 +125,28 @@ export function computeJourney(activities, settings, legChoices = [], route) {
     const stop = leg.to;
     if (stop.type !== 'sea') {
       visited.push(stop.id);
-      events.push({ type: 'arrive', stopId: stop.id, at });
-      addCountry(stop, at);
+      const end = leg.startKm + leg.km;
+      events.push({ type: 'arrive', stopId: stop.id, at, km: end });
+      if (stop.iso && stop.iso !== lastLand.iso) {
+        events.push({ type: 'border', from: lastLand.iso, iso: stop.iso, country: stop.country, stopId: stop.id, first: !countries.includes(stop.iso), at, km: end });
+      }
+      const o1 = standardOffsetMinutes(lastLand.tz);
+      const o2 = standardOffsetMinutes(stop.tz);
+      if (o1 != null && o2 != null && o1 !== o2) {
+        events.push({ type: 'timezone', fromTz: lastLand.tz, tz: stop.tz, deltaHours: (o2 - o1) / 60, stopId: stop.id, at, km: end });
+      }
+      lastLand = stop;
+      if (!countries.includes(stop.iso) && stop.iso) {
+        countries.push(stop.iso);
+        events.push({ type: 'country', iso: stop.iso, country: stop.country, continent: stop.continent, stopId: stop.id, at, km: end });
+      }
     }
     // finished a crossing?
     if (leg.kind === 'sea' && (legIdx >= legs.length || legs[legIdx].crossing !== leg.crossing)) {
       const c = crossingKm[leg.crossing] ?? { ferry: 0, swim: 0 };
       const how = c.swim < EPS ? 'ferry' : c.ferry < EPS ? 'swim' : 'mixed';
       crossingDone[leg.crossing] = how;
-      events.push({ type: 'crossed', crossing: leg.crossing, how, at });
+      events.push({ type: 'crossed', crossing: leg.crossing, how, at, km: leg.startKm + leg.km });
       // harbour km left for this crossing can no longer be used
       for (let i = harbour.length - 1; i >= 0; i--) {
         if (harbour[i].crossing !== leg.crossing) continue;
@@ -136,12 +161,12 @@ export function computeJourney(activities, settings, legChoices = [], route) {
     if (legIdx >= legs.length) {
       finished = true;
       finishedAt = at;
-      events.push({ type: 'finish', at });
+      events.push({ type: 'finish', at, km: totalKm });
       return;
     }
     const next = legs[legIdx];
     if (next.kind === 'sea' && leg.crossing !== next.crossing) {
-      events.push({ type: 'coast', crossing: next.crossing, stopId: next.from.id, at });
+      events.push({ type: 'coast', crossing: next.crossing, stopId: next.from.id, at, km: next.startKm });
     }
   }
 
@@ -193,7 +218,7 @@ export function computeJourney(activities, settings, legChoices = [], route) {
       if (mode !== 'ferry' && mode !== 'swim') continue;
       const prev = modeFor(legId);
       modes[legId] = mode;
-      if (prev !== mode) events.push({ type: 'mode', crossing: legId, mode, from: prev, at: changedAt });
+      if (prev !== mode) events.push({ type: 'mode', crossing: legId, mode, from: prev, at: changedAt, km: finished ? totalKm : legs[legIdx].startKm + kmInLeg });
       // use harbour km waiting at this crossing that count in the new mode
       if (!finished && legs[legIdx].crossing === legId) {
         const waiting = harbour.filter((h) => h.crossing === legId && multiplier(h.group, mode, s) > 0);
@@ -284,6 +309,42 @@ export function computeJourney(activities, settings, legChoices = [], route) {
 }
 
 // ---- helpers --------------------------------------------------------------
+
+/** Find f in [0,1] where test(point at f) flips, by bisection. */
+function bisect(leg, test) {
+  let lo = 0;
+  let hi = 1;
+  const t0 = test(interpolateGreatCircle(leg.from, leg.to, 0));
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (test(interpolateGreatCircle(leg.from, leg.to, mid)) === t0) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * Points along the route where something happens, sorted by km:
+ * halfway across each crossing, the date line and the equator.
+ */
+export function routeMarkers(legs, crossings) {
+  const out = [];
+  for (const c of Object.values(crossings)) {
+    const first = legs[c.legIndices[0]];
+    out.push({ type: 'sea-halfway', crossing: c.id, km: first.startKm + c.km / 2 });
+  }
+  for (const leg of legs) {
+    if (Math.abs(leg.to.lng - leg.from.lng) > 180) {
+      const f = bisect(leg, (p) => p.lng > 0);
+      out.push({ type: 'dateline', toward: leg.from.lng > 0 ? 'east' : 'west', km: leg.startKm + f * leg.km });
+    }
+    if (Math.sign(leg.from.lat) !== Math.sign(leg.to.lat) && leg.from.lat !== 0) {
+      const f = bisect(leg, (p) => p.lat > 0);
+      out.push({ type: 'equator', toward: leg.to.lat < 0 ? 'south' : 'north', km: leg.startKm + f * leg.km });
+    }
+  }
+  return out.sort((a, b) => a.km - b.km);
+}
 export function normaliseSettings(settings) {
   const s = {
     direction: 'east',

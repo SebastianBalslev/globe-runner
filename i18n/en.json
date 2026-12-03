@@ -33,7 +33,10 @@
     "syncing": "Syncing…",
     "switchTo": "Switch to {mode}",
     "choose": "Choose",
-    "harbour": "⚓ {km} waiting in the harbour"
+    "harbour": "⚓ {km} waiting in the harbour",
+    "localTime": "{time} local time",
+    "localDay": "Local time {time}, daytime",
+    "localNight": "Local time {time}, night"
   },
   "sport": {
     "run": "Run",
@@ -94,7 +97,7 @@
     }
   },
   "placeholder": {
-    "passport": "Your passport with country stamps arrives in a later version.",
+    "passport": "",
     "stats": "More statistics arrive in a later version."
   },
   "error": {
@@ -218,7 +221,12 @@
     "yes": "counts",
     "no": "doesn't count",
     "yourData": "Your data",
-    "dataText": "Everything is stored only in this browser. Deleting removes your journeys, activities and Strava connection from this device."
+    "dataText": "Everything is stored only in this browser. Deleting removes your journeys, activities and Strava connection from this device.",
+    "changeScale": "Change scale",
+    "changeScaleText": "The whole journey is recalculated from all your activities with the new scale. The change is noted in your journal.",
+    "changeScaleOk": "Change",
+    "scaleChange": "{from} → {to}, {date}",
+    "scaleChanged": "Scale changed to {scale}. Your journey was recalculated."
   },
   "strava": {
     "title": "Strava",
@@ -243,7 +251,18 @@
     "rateLimited": "Strava is busy. Please try again in {min} min.",
     "rateLimitedNow": "Strava's request limit has been reached for now. Your journey is safe – try again in a little while.",
     "authLost": "Strava access has ended. Your Strava data in this browser was deleted – reconnect to rebuild your journey.",
-    "stravaDown": "Strava isn't responding right now. Please try again later."
+    "stravaDown": "Strava isn't responding right now. Please try again later.",
+    "ran": "ran {km}",
+    "rode": "rode {km}",
+    "swam": "swam {km}",
+    "and": "and",
+    "line": "You {did} → {km} closer to {city}.",
+    "lineArrived": "You {did} → you've arrived in {city}!",
+    "lineHarbour": "You {did} → waiting in the harbour.",
+    "lineFinished": "You {did} → journey complete!",
+    "updated": "Your activities were updated.",
+    "nothingCounts": "Imported {n} activities – none of them move you on this leg (or they're from before your start date).",
+    "lineFar": "You {did} → {km} on the map, all the way to {city}!"
   },
   "log": {
     "title": "Activity log",
@@ -307,5 +326,95 @@
   "toastSea": {
     "chosen": "{mode} it is! Bon voyage across the {sea}.",
     "switched": "Switched to {mode}. Progress kept."
+  },
+  "seaFacts": {
+    "open": "Facts about the {sea}",
+    "kicker": "Part of the {body}",
+    "length": "Crossing: {km}",
+    "progress": "{pct}% done",
+    "depth": "Depth:"
+  },
+  "sights": {
+    "title": "Sights near you",
+    "kicker": "Sight near your route",
+    "distance": "{km} from your position",
+    "none": "No sights within 10 km of your position – keep moving!",
+    "toast": "🔭 {n} sights near you",
+    "show": "Show"
+  },
+  "postcard": {
+    "greetings": "Greetings from",
+    "sight": "You have reached",
+    "localTime": "{time} local time",
+    "travelled": "{km} travelled from {city}",
+    "mustSee": "Must see: {sight}",
+    "readMore": "Read more on Wikipedia",
+    "source": "Text and image: Wikipedia (CC BY-SA)",
+    "offline": "You're offline – the postcard text will appear when you're back online."
+  },
+  "moment": {
+    "welcome": "Welcome to {country}!",
+    "newStamp": "A new stamp in your passport.",
+    "crossed": {
+      "ferry": "You crossed the {sea} by ferry!",
+      "swim": "You swam across the {sea}!",
+      "mixed": "You crossed the {sea} by ferry and swimming!"
+    },
+    "halfway": "Halfway across the {sea}!",
+    "dateline": "You crossed the International Date Line! 📅",
+    "equator": {
+      "south": "You crossed the equator – hello, Southern Hemisphere!",
+      "north": "You crossed the equator – welcome back to the Northern Hemisphere!"
+    },
+    "summary": "What a journey! You reached {cities} new places and {countries} new countries."
+  },
+  "passport": {
+    "tab": {
+      "stamps": "Stamps",
+      "postcards": "Postcards",
+      "journal": "Journal"
+    },
+    "countries": "Countries",
+    "continents": "Continents",
+    "timezones": "Time zone changes",
+    "dateline": "Date line",
+    "countryStamps": "Country stamps",
+    "seaStamps": "Sea stamps",
+    "noSeas": "No seas crossed yet.",
+    "noPostcards": "Your first postcard arrives when you reach the next city.",
+    "postcardCount": "{n} postcards collected. Tap one to read it again.",
+    "home": "Home"
+  },
+  "journal": {
+    "beginning": "The beginning",
+    "more": "…and {n} older entries.",
+    "start": "Journey started in {city}",
+    "arrive": "Arrived in {city}",
+    "sight": "Visited {city} ★",
+    "newCountry": "Welcome to {country} – new country!",
+    "border": "Back in {country}",
+    "coast": "Reached the coast of the {sea}",
+    "halfway": "Halfway across the {sea}",
+    "crossed": {
+      "ferry": "Crossed the {sea} by ferry",
+      "swim": "Swam across the {sea}",
+      "mixed": "Crossed the {sea} by ferry and swimming"
+    },
+    "chose": "Chose {mode} for the {sea}",
+    "switched": "Switched to {mode} on the {sea}",
+    "dateline": "Crossed the International Date Line",
+    "equator": {
+      "south": "Crossed the equator heading south",
+      "north": "Crossed the equator heading north"
+    },
+    "timezone": "New time zone ({delta} h)",
+    "finish": "Back home in {city} – around the world!",
+    "activity": {
+      "run": "Ran {real} → {game} on the map",
+      "ride": "Rode {real} → {game} on the map",
+      "swim": "Swam {real} → {game} on the map"
+    },
+    "scale": "Scale changed: {from} → {to}",
+    "spotted": "Spotted: {title}"
   }
 }

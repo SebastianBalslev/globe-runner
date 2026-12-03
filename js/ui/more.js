@@ -2,11 +2,30 @@
 import { t } from '../core/i18n.js';
 import { formatDate, flag } from '../core/format.js';
 import * as db from '../storage/db.js';
-import { h, confirmDialog } from './dom.js';
+import { h, confirmDialog, radioCards } from './dom.js';
+import { SCALES } from '../game/scales.js';
 import { CONFIG } from '../config.js';
 import { connectButton } from './strava-brand.js';
 
-export function renderMore(view, { state, journey, strava }) {
+/** Dialog to pick a new scale; resolves the scale id or null. */
+function scaleDialog(currentId) {
+  return new Promise((resolve) => {
+    let picked = currentId;
+    const ok = h('button', { class: 'btn', value: 'ok' }, t('more.changeScaleOk'));
+    const cancel = h('button', { class: 'btn ghost', value: 'cancel' }, t('common.cancel'));
+    const cards = radioCards('scale-change', SCALES.map((sc) => ({ value: sc.id, title: `${t(`scale.${sc.id}.name`)} ${t(`scale.${sc.id}.ratio`)}`, text: t(`scale.${sc.id}.blurb`) })), currentId, (v) => (picked = v));
+    const dlg = h('dialog', { class: 'dialog paper scale-dialog' }, h('form', { method: 'dialog' },
+      h('h2', { class: 'dialog-title' }, t('more.changeScale')), h('p', { class: 'muted small' }, t('more.changeScaleText')), cards, h('div', { class: 'dialog-actions' }, cancel, ok)));
+    document.body.append(dlg);
+    dlg.addEventListener('close', () => {
+      resolve(dlg.returnValue === 'ok' && picked !== currentId ? picked : null);
+      dlg.remove();
+    });
+    dlg.showModal();
+  });
+}
+
+export function renderMore(view, { state, journey, strava, onScale }) {
   const s = state.settings;
   const start = state.legs[0].from;
   const newBtn = h('button', { class: 'btn ghost', type: 'button' }, t('more.newJourney'));
@@ -56,6 +75,11 @@ export function renderMore(view, { state, journey, strava }) {
       h('h2', {}, t('more.journey')),
       h('p', {}, t('more.route', { start: `${flag(start.iso)} ${start.name}`, direction: t(s.direction === 'east' ? 'onboarding.direction.east' : 'onboarding.direction.west') })),
       h('p', {}, `${t(`scale.${s.scaleId}.name`)} ${t(`scale.${s.scaleId}.ratio`)} · ${t({ ferry: 'onboarding.summary.seaFerry', swim: 'onboarding.summary.seaSwim', ask: 'onboarding.summary.seaAsk' }[s.seaDefault])}`),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+        const id = await scaleDialog(s.scaleId);
+        if (id) onScale?.(id);
+      } }, t('more.changeScale')),
+      journey.scaleHistory?.length ? h('p', { class: 'muted small' }, journey.scaleHistory.map((x) => t('more.scaleChange', { from: t(`scale.${x.fromId}.name`), to: t(`scale.${x.toId}.name`), date: formatDate(x.at) })).join(' · ')) : null,
       h('p', {}, '🔒 ', t('more.cyclingLocked', { value: t(s.countCycling ? 'more.yes' : 'more.no') })),
       h('p', { class: 'muted' }, t('more.started', { date: formatDate(journey.createdAt) }), ' · ', t(`onboarding.summary.source.${journey.source}`)),
       newBtn),

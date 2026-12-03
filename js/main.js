@@ -14,10 +14,18 @@ import { renderActivityLog } from './ui/activity-log.js';
 import { renderMore } from './ui/more.js';
 import { toast } from './ui/toast.js';
 import { seaDialog, withChoice, renderSeaStats } from './ui/sea.js';
+import { renderPassport } from './ui/passport.js';
+import { showPostcard, showWelcome, showCrossed, showMilestone, showSight, showSightsList, showSeaFacts } from './ui/postcard.js';
+import { selectMoments, eventKey, syncSummary } from './game/moments.js';
+import { changeScale } from './game/scales.js';
+import { animateAlong, durationFor } from './map/animate.js';
+import { pathBetween } from './game/route.js';
+import { geosearch, pickSights } from './wiki/wiki.js';
+import { formatDistance } from './core/format.js';
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const app = { route: null, land: null, journey: null, state: null, acts: [], map: null, layers: null, player: null, prompted: new Set() };
+const app = { route: null, land: null, greetings: {}, seas: {}, journey: null, state: null, acts: [], map: null, layers: null, player: null, prompted: new Set(), busy: false };
 
 async function loadJSON(path) {
   const res = await fetch(new URL(`../${path}`, import.meta.url));
@@ -47,7 +55,10 @@ async function journeyActivities() {
   return all.filter((a) => (app.journey.source === 'demo' ? a.demo : !a.demo));
 }
 
-async function render() {
+const seenKey = () => `seen:${app.journey.id}`;
+const sightsKey = () => `sights:${app.journey.id}`;
+
+async function render({ animateFrom = null } = {}) {
   const acts = await journeyActivities();
   app.acts = acts;
   app.state = computeJourney(acts, app.journey.settings, app.journey.legChoices, app.route);
@@ -55,18 +66,110 @@ async function render() {
   app.layers?.remove();
   app.player?.remove();
   app.layers = drawJourney(app.map, app.state, { onCrossingClick: (c) => app.state.currentCrossing?.id === c.id && openSeaDialog() });
-  app.player = drawPlayer(app.map, app.state, t('map.you'));
-  renderPanel(app.state, { onSea: openSeaDialog });
+  if (animateFrom && animateFrom.traveledKm < app.state.traveledKm) {
+    // start at the old position and travel to the new one
+    app.player = drawPlayer(app.map, { ...app.state, position: animateFrom.position }, t('map.you'));
+    const pts = pathBetween(app.state.legs, animateFrom.traveledKm, app.state.traveledKm, 20);
+    await animateAlong(app.map, app.player, pts, { durationMs: durationFor(app.state.traveledKm - animateFrom.traveledKm) });
+  } else {
+    app.player = drawPlayer(app.map, app.state, t('map.you'));
+  }
+  renderPanel(app.state, { onSea: openSeaDialog, onSeaFacts: openSeaFacts });
   renderSeaStats($('sea-stats'), app.state);
   renderActivityLog($('activity-log'), app.state);
+  await renderPassportView();
   const strava = {
     connected: await auth.isConnected(),
     lastSyncAt: await db.getMeta('lastSyncAt'),
     connect: () => auth.startAuth(),
     disconnect: () => auth.disconnect(),
   };
-  renderMore($('view-more'), { state: app.state, journey: app.journey, strava });
+  renderMore($('view-more'), { state: app.state, journey: app.journey, strava, onScale: changeJourneyScale });
   await renderSyncButton(strava);
+}
+
+async function renderPassportView() {
+  const sights = (await db.getMeta(sightsKey())) ?? [];
+  renderPassport($('view-passport'), app.state, { scaleHistory: app.journey.scaleHistory ?? [], sights, startedAt: app.journey.settings.startDate, units: 'km' }, {
+    onPostcard: (stop, e) => openPostcard(stop, e),
+    onSight: (s) => openSight(s),
+  });
+}
+
+function openPostcard(stop, e) {
+  return showPostcard(stop, { km: e?.km, at: e?.at, startName: app.state.legs[0].from.name, greetings: app.greetings, onSight: openSight });
+}
+
+async function openSight(sight) {
+  const log = (await db.getMeta(sightsKey())) ?? [];
+  if (!log.some((x) => x.title === sight.title)) {
+    log.push({ title: sight.title, pageid: sight.pageid ?? null, seenAt: new Date().toISOString() });
+    await db.setMeta(sightsKey(), log);
+  }
+  await showSight(sight);
+  await renderPassportView();
+}
+
+function openSeaFacts() {
+  const c = app.state.currentCrossing;
+  if (c) showSeaFacts(c, app.seas[c.id]);
+}
+
+async function changeJourneyScale(id) {
+  app.journey = changeScale(app.journey, id);
+  await db.putJourney(app.journey);
+  // a new scale moves the player: don't replay old arrivals as new moments
+  await markAllSeen();
+  await render();
+  toast(t('more.scaleChanged', { scale: t(`scale.${id}.name`) }));
+}
+
+async function markAllSeen() {
+  const acts = await journeyActivities();
+  const st = computeJourney(acts, app.journey.settings, app.journey.legChoices, app.route);
+  await db.setMeta(seenKey(), st.events.map(eventKey));
+}
+
+/** Postcards, welcomes, stamps and milestones for events not shown before. */
+async function showMoments() {
+  const seen = new Set((await db.getMeta(seenKey())) ?? []);
+  const moments = selectMoments(app.state.events, seen);
+  for (const e of app.state.events) seen.add(eventKey(e));
+  await db.setMeta(seenKey(), [...seen]);
+  const stops = new Map(app.state.legs.map((l) => [l.to.id, l.to]));
+  for (const m of moments) {
+    const e = m.event;
+    if (m.kind === 'postcard') await openPostcard(stops.get(e.stopId), e);
+    else if (m.kind === 'welcome') await showWelcome(e);
+    else if (m.kind === 'crossed') await showCrossed(app.state.crossings[e.crossing], e.how, e.at);
+    else if (m.kind === 'sea-halfway') await showMilestone('🧭', t('moment.halfway', { sea: app.state.crossings[e.crossing].name }));
+    else if (m.kind === 'dateline') await showMilestone('📅', t('moment.dateline'));
+    else if (m.kind === 'equator') await showMilestone('🌐', t(`moment.equator.${e.toward}`));
+    else if (m.kind === 'finish') await showMilestone('🏁', t('panel.finished', { city: app.state.legs[0].from.name }));
+    else if (m.kind === 'summary') await showMilestone('🗺️', t('moment.summary', { cities: m.cities, countries: m.countries }));
+  }
+}
+
+/** Sights near the player: looked up when a new route point was passed. */
+async function lookupSights() {
+  const p = app.state.position;
+  const all = await geosearch(p.lat, p.lng);
+  return pickSights(all);
+}
+
+async function openSightsList() {
+  const sights = await lookupSights();
+  await showSightsList(sights, { onOpen: openSight });
+}
+
+async function maybeSightsToast() {
+  const legKey = `sightsLeg:${app.journey.id}`;
+  const last = await db.getMeta(legKey);
+  const leg = app.state.position.legIndex;
+  if (last === leg || app.state.status !== 'land') return;
+  await db.setMeta(legKey, leg);
+  const sights = await lookupSights();
+  if (sights.length) toast(t('sights.toast', { n: sights.length }), { action: t('sights.show'), onAction: () => showSightsList(sights, { onOpen: openSight }), duration: 8000 });
 }
 
 /** Coast dialog (choose) or switch dialog (mid-crossing). */
@@ -101,6 +204,31 @@ async function renderSyncButton(strava) {
   btn.classList.toggle('strava', !strava.connected);
 }
 
+/** "You ran 8.2 km and rode 40 km → 482 km closer to Istanbul" */
+function syncLine(before, after, newIds) {
+  const sum = syncSummary(before, after, newIds);
+  if (!sum.parts.length) return newIds.length ? t('sync.nothingCounts', { n: newIds.length }) : t('sync.updated');
+  const verb = { run: 'sync.ran', ride: 'sync.rode', swim: 'sync.swam' };
+  const list = sum.parts.map((p) => t(verb[p.group], { km: formatDistance(p.km) }));
+  const did = list.length > 1 ? `${list.slice(0, -1).join(', ')} ${t('sync.and')} ${list[list.length - 1]}` : list[0];
+  if (after.finished) return t('sync.lineFinished', { did });
+  if (sum.gainedKm <= 0) return t('sync.lineHarbour', { did });
+  const newStops = after.visited.length - before.visited.length;
+  if (newStops > 1) {
+    const last = after.legs.find((l) => l.to.id === after.visited[after.visited.length - 1])?.to;
+    return t('sync.lineFar', { did, km: formatDistance(sum.gainedKm), city: last?.name ?? '' });
+  }
+  if (sum.arrived) return t('sync.lineArrived', { did, city: sum.target.name });
+  return t('sync.line', { did, km: formatDistance(sum.gainedKm), city: sum.target?.name ?? '' });
+}
+
+/** After the player moved: moments, coast dialog, sights. */
+async function afterMove() {
+  await showMoments();
+  maybePromptCoast();
+  maybeSightsToast().catch(() => {});
+}
+
 async function doSync({ manual = false } = {}) {
   if (app.journey.source !== 'strava') return;
   if (!(await auth.isConnected())) {
@@ -120,11 +248,10 @@ async function doSync({ manual = false } = {}) {
         toast(t(r.reason === 'rate-limited' ? 'sync.rateLimited' : 'sync.throttled', { min }));
       }
     } else {
-      await render();
-      maybePromptCoast();
-      const gained = app.state.traveledKm - before.traveledKm;
+      await render({ animateFrom: before });
       const changes = r.added + r.updated + r.deleted;
-      toast(changes ? t('sync.done', { n: r.added, km: Math.round(gained).toLocaleString('en-GB') }) : t('sync.nothingNew'));
+      toast(changes ? syncLine(before, app.state, r.newIds ?? []) : t('sync.nothingNew'), { duration: 6000 });
+      await afterMove();
     }
   } catch (e) {
     const key = { auth: 'sync.authLost', 'rate-limited': 'sync.rateLimitedNow', offline: 'error.offline', 'strava-down': 'sync.stravaDown', 'not-connected': 'strava.notConnected' }[e.kind] ?? 'error.generic';
@@ -159,7 +286,12 @@ const REDIRECT_ERRORS = { denied: 'strava.denied', 'scope-missing': 'strava.scop
 async function main() {
   await loadLanguage('en');
   translateDom();
-  [app.route, app.land] = await Promise.all([loadJSON(`data/routes/${CONFIG.defaultRoute}.json`), loadJSON('data/land-110m.geojson')]);
+  [app.route, app.land, app.greetings, app.seas] = await Promise.all([
+    loadJSON(`data/routes/${CONFIG.defaultRoute}.json`),
+    loadJSON('data/land-110m.geojson'),
+    loadJSON('data/greetings.json'),
+    loadJSON('data/seas.json'),
+  ]);
 
   // Returning from Strava's consent page?
   const redirect = await auth.handleRedirect();
@@ -191,11 +323,12 @@ async function main() {
   $('btn-center').addEventListener('click', () => app.map.flyTo(app.player.getLatLng(), Math.max(app.map.getZoom(), 4), { animate: !reduceMotion(), duration: 1.2 }));
   $('btn-world').addEventListener('click', () => fitWorld(app.map));
   $('btn-sync').addEventListener('click', () => doSync({ manual: true }));
+  $('btn-sights').addEventListener('click', () => openSightsList());
   fitWorld(app.map);
   setupTabs();
   await render();
+  await afterMove();
 
-  maybePromptCoast();
   if (justConnected) toast(t('strava.connectedToast'));
   if (await db.getMeta('needsReconnect')) {
     toast(t('sync.authLost'), { action: t('strava.reconnectShort'), onAction: () => auth.startAuth(), duration: 0, tone: 'warn' });

@@ -5,7 +5,7 @@ import { canSync, syncAfter, mergeActivities, fromStrava } from './logic.js';
 import { StravaError } from './errors.js';
 
 /**
- * @returns {Promise<{status:'synced', added, updated, deleted} | {status:'skipped', reason, until}>}
+ * @returns {Promise<{status:'synced', added, updated, deleted, newIds} | {status:'skipped', reason, until}>}
  * @throws {StravaError}
  */
 export async function sync(journey, { now = Date.now() } = {}) {
@@ -22,5 +22,5 @@ export async function sync(journey, { now = Date.now() } = {}) {
   if (m.upserts.length) await db.putActivities(m.upserts);
   if (m.deletes.length) await db.deleteActivities(m.deletes);
   await db.setMeta('lastSyncAt', now);
-  return { status: 'synced', added: m.added, updated: m.updated, deleted: m.deleted };
+  return { status: 'synced', added: m.added, updated: m.updated, deleted: m.deleted, newIds: m.newIds };
 }
