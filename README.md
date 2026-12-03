@@ -110,11 +110,11 @@ Oceania (Sydney, Auckland) is prepared as a later extension: the engine takes an
 10. **Offline base map** (Natural Earth 110m) when no tile key is set, and when tiles cannot load.
 11. **Worker endpoints:** the spec says "three tasks" but also "revoke via Worker". The plan is a fourth endpoint for disconnect. Strava's documented endpoint is `POST https://www.strava.com/oauth/deauthorize`, which I will check against the current docs in phase 3.
 12. **Rendering over the date line:** lines are split at ±180°. Land polygons that cross it (Chukotka, Fiji) are unwrapped and duplicated.
+13. **No external fonts** (Google Fonts would leak IP addresses). System fonts only, with a serif stack for headings.
 14. **Estimates on the scale step:** the spec puts "Choose your scale" (step 6) before "Connect Strava" (step 8), so a new player has no history yet. They enter their own weekly volume (run, plus ride if cycling counts, plus swim if swimming may be used). If activities are already stored (a new journey after an earlier one), the real 8-week average is used instead. "Ask me at every coast" is estimated as ferry, and the page says so.
 15. **Demo journeys start with the demo data**, six months back, whatever start date was chosen, so there is something to see. The summary says so.
 16. **The ferry factor is not a separate onboarding step.** It follows the scale (×3, Legend ×1) and can be made adjustable in settings later.
 17. **"Start a new journey"** marks the current journey as abandoned (kept in IndexedDB, not shown in the Hall of Journeys) and starts onboarding again. "Delete all my data" deletes the whole database.
-13. **No external fonts** (Google Fonts would leak IP addresses). System fonts only, with a serif stack for headings.
 
 ## Open items
 
