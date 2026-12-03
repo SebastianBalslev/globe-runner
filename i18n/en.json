@@ -29,7 +29,8 @@
     "bySwim": "🏊 Swim",
     "switchMode": "Switch",
     "awaitingChoice": "At the coast – choose ferry or swim",
-    "finished": "Journey complete! Welcome home to {city}."
+    "finished": "Journey complete! Welcome home to {city}.",
+    "syncing": "Syncing…"
   },
   "sport": {
     "run": "Run",
@@ -206,6 +207,55 @@
     "started": "Started {date}",
     "route": "{start} · {direction}",
     "yes": "counts",
-    "no": "doesn't count"
+    "no": "doesn't count",
+    "yourData": "Your data",
+    "dataText": "Everything is stored only in this browser. Deleting removes your journeys, activities and Strava connection from this device."
+  },
+  "strava": {
+    "title": "Strava",
+    "connected": "Connected to Strava.",
+    "notConnected": "Strava isn't connected. Reconnect to keep your journey going.",
+    "reconnect": "Reconnect with Strava",
+    "reconnectShort": "Reconnect Strava",
+    "disconnect": "Disconnect Strava",
+    "disconnectConfirm": "Disconnect Strava? Globe Runner's access is revoked and all Strava data stored in this browser is deleted. Your journey settings are kept, so you can reconnect later.",
+    "lastSync": "Last synced {date}, {time}",
+    "demoJourney": "This journey uses demo data. Start a new journey to connect Strava.",
+    "denied": "Globe Runner needs permission to read your activities. Please try again and allow access.",
+    "scopeMissing": "Please allow access to your activities (including private ones) – otherwise your runs can't move you forward.",
+    "stateMismatch": "The Strava login couldn't be verified. Please try again.",
+    "connectFailed": "Couldn't connect to Strava. Please try again.",
+    "connectedToast": "Connected to Strava. Fetching your activities…"
+  },
+  "sync": {
+    "done": "Synced: {n} new activities → {km} km closer to your next stop.",
+    "nothingNew": "You're up to date.",
+    "throttled": "Synced a moment ago. You can sync again in {min} min.",
+    "rateLimited": "Strava is busy. Please try again in {min} min.",
+    "rateLimitedNow": "Strava's request limit has been reached for now. Your journey is safe – try again in a little while.",
+    "authLost": "Strava access has ended. Your Strava data in this browser was deleted – reconnect to rebuild your journey.",
+    "stravaDown": "Strava isn't responding right now. Please try again later."
+  },
+  "log": {
+    "title": "Activity log",
+    "empty": "No activities yet. Go for a run!",
+    "showMore": "Show more",
+    "mapKm": "{km} on the map",
+    "harbour": "⚓ {km} waiting in the harbour",
+    "viewOnStrava": "View on Strava",
+    "demo": "Demo"
+  },
+  "sportType": {
+    "Run": "Run",
+    "TrailRun": "Trail run",
+    "VirtualRun": "Treadmill run",
+    "Ride": "Ride",
+    "GravelRide": "Gravel ride",
+    "MountainBikeRide": "Mountain bike ride",
+    "VirtualRide": "Indoor ride",
+    "Swim": "Swim",
+    "Walk": "Walk",
+    "Hike": "Hike",
+    "EBikeRide": "E-bike ride"
   }
 }

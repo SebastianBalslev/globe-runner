@@ -10,7 +10,7 @@ Mobile-first PWA · plain HTML/CSS/ES modules · no build step · GitHub Pages �
 |---|---|---|
 | 1 | Foundation: PWA shell, route data, world map with route (incl. antimeridian), game engine `computeJourney` with tests, demo data | ✅ done |
 | 2 | Onboarding: start city, direction, cycling, water crossings, scale, summary | ✅ done |
-| 3 | Strava: Worker, OAuth, sync, rate limits, webhook, disconnect/delete | – |
+| 3 | Strava: Worker, OAuth, sync, rate limits, webhook, disconnect/delete | ✅ done (needs your Strava app + Cloudflare deploy) |
 | 4 | Sea legs: Ferry/Swim dialog, switching, Harbour km, map styles | – |
 | 5 | Experience: post-sync animation, postcards, sights, passport, borders, journal | – |
 | 6 | Achievements, statistics, forecast, replay | – |
@@ -29,6 +29,90 @@ On first visit the onboarding runs (intro → start city → direction → cycli
 Note: until phase 4 there is no Ferry/Swim dialog, so an "Ask me at every coast" journey waits at the first coast with its km parked as Harbour km.
 
 Without a tile key in `js/config.js` the app uses a built-in offline world map (Natural Earth). With a MapTiler key it uses MapTiler tiles.
+
+## Setup (going live with Strava)
+
+### 1. Create a Strava API app
+1. Go to <https://www.strava.com/settings/api> and create an app.
+2. **Application name:** "Globe Runner" (it must not contain "Strava"). **Category:** e.g. "Visualizer".
+3. **Website:** `https://sebastianbalslev.github.io/globe-runner/`
+4. **Authorization Callback Domain:** `sebastianbalslev.github.io` (domain only, no path). Use your own domain here if you add one.
+5. Upload the app icon (`icons/icon-512.png`).
+6. Note the **Client ID** and **Client Secret**. The secret goes only into the Worker, never into the repo.
+
+### 2. Deploy the Worker (Cloudflare, free tier)
+```bash
+cd worker
+npx wrangler login
+npx wrangler secret put STRAVA_CLIENT_ID       # paste the Client ID
+npx wrangler secret put STRAVA_CLIENT_SECRET   # paste the Client Secret
+npx wrangler secret put WEBHOOK_VERIFY_TOKEN   # any long random string, e.g. `openssl rand -hex 24`
+npx wrangler deploy                            # prints https://globe-runner-auth.<account>.workers.dev
+```
+`ALLOWED_ORIGIN` in `worker/wrangler.toml` is the game's origin (`https://sebastianbalslev.github.io`). CORS only allows that origin.
+
+### 3. Configure the game
+In `js/config.js`, set `strava.clientId` to your Client ID and `workerUrl` to the Worker URL. Commit and push. The "Connect with Strava" button is enabled once both are set.
+
+### 4. Create the webhook subscription (once)
+```bash
+curl -X POST https://www.strava.com/api/v3/push_subscriptions \
+  -F client_id=CLIENT_ID -F client_secret=CLIENT_SECRET \
+  -F callback_url=https://globe-runner-auth.<account>.workers.dev/webhook \
+  -F verify_token=YOUR_WEBHOOK_VERIFY_TOKEN
+```
+Strava calls `GET /webhook?hub.challenge=…` and the Worker echoes the challenge. After that, events (including deauthorizations) are POSTed to the Worker, which acknowledges them and stores nothing.
+
+### 5. Map tiles
+Create a free MapTiler key at <https://cloud.maptiler.com/>, restrict it to your domain, and put it in `js/config.js` → `tiles.key`. Without a key the built-in offline map is used.
+
+### 6. GitHub Pages
+Settings → Pages → Deploy from branch `main`, folder `/ (root)`.
+
+### Local development with mock Strava
+No real Strava account is needed:
+```bash
+node tools/dev/mock-strava.mjs   # :8788 – fake OAuth + activities with rate-limit headers
+node tools/dev/run-worker.mjs    # :8787 – the real Worker code, pointed at the mock
+python3 -m http.server 8080
+```
+Then in the browser console on `http://localhost:8080`:
+```js
+localStorage.setItem('gr-dev-config', JSON.stringify({ workerUrl: 'http://localhost:8787',
+  strava: { clientId: 'dev-client', authorizeUrl: 'http://localhost:8788/oauth/authorize', apiBase: 'http://localhost:8788/api/v3' } }))
+```
+This override only works on localhost. The mock has test controls: `POST /mock/add {km, sport, daysAgo}`, `/mock/delete {id}`, `/mock/revoke`, `/mock/ratelimit`.
+
+## Strava compliance
+
+How the app follows Strava's API Agreement and Brand Guidelines. **Verify every point against the current documents before applying for review.** The documentation pages could not be read from the build environment, so the details below come from the API as it is known.
+
+| Requirement | How Globe Runner complies |
+|---|---|
+| App name and logo must not contain "Strava" or resemble its brand | Name "Globe Runner"; logo is a globe with a crimson route. Strava orange (#FC5200) is used only for Strava elements. |
+| "Connect with Strava" button | `js/ui/strava-brand.js`. Drop the official SVGs into `icons/strava/` and set `stravaBrandAssets: true` in `config.js`. Until then a text button in Strava orange is shown. |
+| "Powered by Strava" | Shown in More → Strava (official logo once the assets are added). |
+| "View on Strava" at each activity | Every Strava activity in the log links to `https://www.strava.com/activities/{id}`, in #FC5200, bold and underlined. Demo activities have no link. |
+| Data only shown to the athlete | No accounts, no server database, no leaderboards, friends or sharing. Data never leaves the player's browser except to Strava itself. |
+| No AI features using Strava data | None. |
+| Minimal storage | Only `id, sport_type, start_date, start_date_local, distance, moving_time, total_elevation_gain` are stored (not name, map, heart rate). Game km are derived, not stored; the whole journey can be rebuilt by a new sync. |
+| Token in the Authorization header | Always `Authorization: Bearer …` (`js/strava/api.js`). |
+| Rate limits (shared by all players) | Sync only on app open or "Sync", at most every 10 minutes. `X-RateLimit-*` and `X-ReadRateLimit-*` are read; at 90 % of a window syncing pauses until the window resets. On a 429 syncing pauses and a friendly message is shown. The first import starts at the journey's start date. |
+| Deauthorization | The webhook receives deauthorize events. Because nothing is stored on the server, the browser detects revoked access on its next request (401 or refused refresh), deletes all local Strava data and shows "Reconnect Strava". |
+| Disconnect | "Disconnect Strava" revokes via the Worker (`POST /oauth/deauthorize`), then deletes tokens and Strava activities locally. |
+| Delete data | "Delete all my data" deletes the whole IndexedDB database (after disconnecting). |
+
+## Going public
+
+New Strava API apps can connect only **1 athlete** (the owner). They can be raised to **10** from the app's settings page. More than 10 requires Strava's review. To prepare:
+
+1. **Own domain (recommended):** a stable callback domain looks more trustworthy. Point it at GitHub Pages and update the callback domain, `ALLOWED_ORIGIN` and the webhook.
+2. **Brand assets:** add the official "Connect with Strava" and "Powered by Strava" files, and set `stravaBrandAssets: true`.
+3. **Privacy Policy and Terms** pages (phase 7), linked from the app and from the Strava app settings.
+4. **Webhook subscription active** (step 4 above). Show that deauthorization deletes data.
+5. **Screenshots** of every place Strava data appears: map, activity log with "View on Strava", More/Strava section with "Powered by Strava", and the connect screen.
+6. **Demo mode** lets reviewers try everything without an account.
+7. Describe the app: personal, single-player, no social features, no server-side data, no AI.
 
 ## Folder structure
 
@@ -50,6 +134,11 @@ js/
   storage/db.js        IndexedDB: journeys, activities (minimal fields), meta
   ui/dom.js            tiny DOM helpers, radio cards, confirm dialog
   ui/onboarding.js     the onboarding flow
+  ui/panel.js, ui/activity-log.js, ui/more.js, ui/toast.js, ui/strava-brand.js
+  strava/logic.js      pure helpers: rate limits, sync window, merge, redirect validation
+  strava/auth.js       OAuth, token refresh via Worker, disconnect, revocation handling
+  strava/api.js        REST calls (Bearer header, rate-limit headers, 401/429)
+  strava/sync.js       incremental sync with 7-day re-fetch
   map/map.js           Leaflet setup (tiles or offline base map)
   map/layers.js        route, travelled track, stops, player
   (strava/, ui/ … from phase 2)
@@ -58,7 +147,8 @@ data/land-110m.geojson        offline base map (Natural Earth, public domain)
 i18n/en.json                  all UI text
 icons/                        app icons (SVG + PNG, maskable)
 vendor/leaflet-1.9.4/         Leaflet, pinned and vendored (works offline)
-worker/                       Cloudflare Worker (phase 3)
+worker/                       Cloudflare Worker: src/index.js, wrangler.toml
+tools/dev/                    mock Strava + local Worker runner (development only)
 tests/                        node --test
 ```
 
@@ -108,13 +198,18 @@ Oceania (Sydney, Auckland) is prepared as a later extension: the engine takes an
 8. **Border events** ("Welcome to …") fire on arrival at the first stop in a new country.
 9. **No Turf.js.** The geo code is our own and tested, and Leaflet 1.9.4 is vendored. This keeps everything pinned, offline-capable and free of CDNs.
 10. **Offline base map** (Natural Earth 110m) when no tile key is set, and when tiles cannot load.
-11. **Worker endpoints:** the spec says "three tasks" but also "revoke via Worker". The plan is a fourth endpoint for disconnect. Strava's documented endpoint is `POST https://www.strava.com/oauth/deauthorize`, which I will check against the current docs in phase 3.
+11. **Worker endpoints:** the spec says "three tasks" but also "revoke via Worker", so the Worker has a fourth endpoint, `/deauthorize`. It calls Strava's `POST https://www.strava.com/oauth/deauthorize`. The spec's `/oauth/revoke` is not a Strava endpoint as far as I know; check this against the current docs.
 12. **Rendering over the date line:** lines are split at ±180°. Land polygons that cross it (Chukotka, Fiji) are unwrapped and duplicated.
 13. **No external fonts** (Google Fonts would leak IP addresses). System fonts only, with a serif stack for headings.
 14. **Estimates on the scale step:** the spec puts "Choose your scale" (step 6) before "Connect Strava" (step 8), so a new player has no history yet. They enter their own weekly volume (run, plus ride if cycling counts, plus swim if swimming may be used). If activities are already stored (a new journey after an earlier one), the real 8-week average is used instead. "Ask me at every coast" is estimated as ferry, and the page says so.
 15. **Demo journeys start with the demo data**, six months back, whatever start date was chosen, so there is something to see. The summary says so.
 16. **The ferry factor is not a separate onboarding step.** It follows the scale (×3, Legend ×1) and can be made adjustable in settings later.
 17. **"Start a new journey"** marks the current journey as abandoned (kept in IndexedDB, not shown in the Hall of Journeys) and starts onboarding again. "Delete all my data" deletes the whole database.
+18. **Disconnect keeps the journey settings** (start city, scale, choices), not Strava data. Reconnecting rebuilds the journey from Strava.
+19. **Revoked access:** when Strava answers 401, or refuses a token refresh, all local Strava data is deleted (Strava's rule on deauthorization) and "Reconnect Strava" is shown.
+20. **The activity name is not stored** (not in the minimal list). The log shows sport type, date and distance.
+21. **Stats tab** holds the activity log until statistics arrive in phase 6.
+22. **Toast messages** for sync results and errors, in friendly English.
 
 ## Open items
 

@@ -7,6 +7,7 @@ import { SCALES, DEFAULT_SCALE_ID, defaultFerryFactor, scaleById } from '../game
 import { estimateWeeks, durationParts, weeklyFromHistory } from '../game/estimate.js';
 import { createMap, fitWorld } from '../map/map.js';
 import { h, radioCards } from './dom.js';
+import { connectButton } from './strava-brand.js';
 
 const L = globalThis.L;
 const STEPS = ['intro1', 'intro2', 'intro3', 'start', 'direction', 'cycling', 'sea', 'scale', 'date', 'connect', 'summary'];
@@ -90,6 +91,7 @@ export function runOnboarding(root, ctx) {
 
     function go(i) {
       step = Math.max(0, Math.min(STEPS.length - 1, i));
+      miniMap?.stop();
       miniMap?.remove();
       miniMap = null;
       progressBar.style.width = `${((step + 1) / STEPS.length) * 100}%`;
@@ -116,7 +118,7 @@ export function runOnboarding(root, ctx) {
     function initMiniMap() {
       const el = body.querySelector('.ob-map');
       miniMap = createMap(el, { land: ctx.land, interactive: true });
-      fitWorld(miniMap);
+      fitWorld(miniMap, { animate: false });
       const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
       const markers = new Map();
       for (const s of startable) {
@@ -281,6 +283,20 @@ export function runOnboarding(root, ctx) {
           section.querySelector('input[value="since"]').checked = true;
           refreshNav();
         });
+        // Tapping the date field (it fills most of the card) also picks "since"
+        const pickSince = () => {
+          if (draft.startMode === 'since') return;
+          draft.startMode = 'since';
+          section.querySelector('input[value="since"]').checked = true;
+          if (!dateInput.value) {
+            const d = new Date();
+            d.setUTCDate(d.getUTCDate() - 30);
+            dateInput.value = draft.startDate = d.toISOString().slice(0, 10);
+          }
+          refreshNav();
+        };
+        dateInput.addEventListener('focus', pickSince);
+        dateInput.addEventListener('click', pickSince);
         const group = radioCards('startMode', [
           { value: 'today', icon: '📅', title: t('onboarding.date.today') },
           { value: 'since', icon: '🗓️', title: t('onboarding.date.since'), extra: [dateInput, h('span', { class: 'muted small' }, t('onboarding.date.sinceHint'))] },
@@ -298,7 +314,7 @@ export function runOnboarding(root, ctx) {
       },
 
       connect() {
-        const strava = h('button', { class: 'strava-connect', type: 'button', disabled: !ctx.stravaAvailable }, t('onboarding.connect.strava'));
+        const strava = connectButton(t('onboarding.connect.strava'), { disabled: !ctx.stravaAvailable });
         strava.addEventListener('click', () => {
           draft.source = 'strava';
           go(step + 1);

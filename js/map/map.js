@@ -38,6 +38,6 @@ export function createMap(el, { land }) {
   return map;
 }
 
-export function fitWorld(map) {
-  map.fitBounds([[-58, -180], [75, 180]], { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+export function fitWorld(map, { animate = true } = {}) {
+  map.fitBounds([[-58, -180], [75, 180]], { animate: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches });
 }

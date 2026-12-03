@@ -25,7 +25,25 @@ export const CONFIG = {
     scope: 'read,activity:read_all',
     syncMinIntervalMs: 10 * 60 * 1000,
   },
-  workerUrl: '', // e.g. https://globe-runner-auth.<account>.workers.dev
+  workerUrl: '',
+
+  // Set to true once the official Strava brand assets are in icons/strava/
+  // (download from Strava's brand guidelines page; see README "Strava compliance").
+  stravaBrandAssets: false, // e.g. https://globe-runner-auth.<account>.workers.dev
 
   defaultRoute: 'world-tour',
 };
+
+// Local development only: override settings via localStorage, e.g.
+//   localStorage.setItem('gr-dev-config', JSON.stringify({ workerUrl: 'http://localhost:8787', strava: {...} }))
+// Ignored on any host other than localhost.
+try {
+  if (['localhost', '127.0.0.1'].includes(globalThis.location?.hostname)) {
+    const o = JSON.parse(globalThis.localStorage?.getItem('gr-dev-config') || 'null');
+    if (o) {
+      Object.assign(CONFIG.strava, o.strava || {});
+      if (o.workerUrl) CONFIG.workerUrl = o.workerUrl;
+      if (o.tiles) Object.assign(CONFIG.tiles, o.tiles);
+    }
+  }
+} catch { /* ignore */ }

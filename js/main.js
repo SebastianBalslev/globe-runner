@@ -1,17 +1,22 @@
-// App bootstrap. Phase 1: shows a demo journey on the world map.
+// App bootstrap: onboarding → journey → map, panel, log; Strava login and sync.
 import { CONFIG } from './config.js';
 import { loadLanguage, t, translateDom } from './core/i18n.js';
-import { formatDistance, formatPercent, formatDate, flag } from './core/format.js';
 import { computeJourney } from './game/engine.js';
 import { generateDemoActivities } from './game/demo.js';
 import { createMap, fitWorld } from './map/map.js';
 import { drawJourney, drawPlayer } from './map/layers.js';
 import * as db from './storage/db.js';
+import * as auth from './strava/auth.js';
+import { sync } from './strava/sync.js';
 import { runOnboarding } from './ui/onboarding.js';
-import { h, confirmDialog } from './ui/dom.js';
+import { renderPanel } from './ui/panel.js';
+import { renderActivityLog } from './ui/activity-log.js';
+import { renderMore } from './ui/more.js';
+import { toast } from './ui/toast.js';
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const app = { route: null, land: null, journey: null, state: null, map: null, layers: null, player: null };
 
 async function loadJSON(path) {
   const res = await fetch(new URL(`../${path}`, import.meta.url));
@@ -19,95 +24,13 @@ async function loadJSON(path) {
   return res.json();
 }
 
-function weekTotals(state) {
-  const now = new Date();
-  const monday = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-  const from = monday.toISOString().slice(0, 10);
-  const out = { run: 0, ride: 0, swim: 0 };
-  for (const a of state.activities) {
-    if (String(a.date).slice(0, 10) >= from && a.group && a.countedRealKm > 0) out[a.group] += a.countedRealKm;
-  }
-  return out;
-}
-
-function renderPanel(state) {
-  const units = 'km';
-  if (state.finished) {
-    $('next-name').textContent = t('panel.finished', { city: state.legs[0].from.name });
-    $('next-km').textContent = '';
-  } else {
-    const target = state.nextCity ?? { stop: state.nextStop, km: state.nextStopKm };
-    $('next-name').textContent = `${flag(target.stop.iso)} ${target.stop.name}`;
-    $('next-km').textContent = t('panel.toGo', { km: formatDistance(target.km, units) });
-  }
-
-  const seaRow = $('sea-row');
-  if (state.currentCrossing) {
-    const c = state.currentCrossing;
-    seaRow.hidden = false;
-    seaRow.textContent = '';
-    const where = document.createElement('span');
-    where.textContent = `${t('panel.atSea', { sea: c.name })} · ${formatDistance(c.remainingKm, units)}`;
-    const mode = document.createElement('strong');
-    mode.textContent = c.mode ? t(c.mode === 'ferry' ? 'panel.byFerry' : 'panel.bySwim') : t('panel.awaitingChoice');
-    seaRow.append(where, mode);
-  } else {
-    seaRow.hidden = true;
-  }
-
-  const pct = state.progress;
-  $('progress-bar').style.width = `${(pct * 100).toFixed(2)}%`;
-  $('progress').setAttribute('aria-valuenow', (pct * 100).toFixed(1));
-  $('progress').setAttribute('aria-label', t('panel.ofJourney', { pct: formatPercent(pct) }));
-  $('progress-text').textContent = `${t('panel.ofJourney', { pct: formatPercent(pct) })} · ${formatDistance(state.traveledKm, units)} / ${formatDistance(state.totalKm, units)}`;
-  const s = state.settings;
-  $('journey-meta').textContent = `${t(`scale.${s.scaleId}.name`)} ${t(`scale.${s.scaleId}.ratio`)}`;
-
-  const week = weekTotals(state);
-  const icons = { run: '🏃', ride: '🚴', swim: '🏊' };
-  $('week').replaceChildren(
-    ...Object.entries(week)
-      .filter(([g]) => g !== 'ride' || s.countCycling)
-      .map(([g, km]) => {
-        const chip = document.createElement('span');
-        chip.className = 'chip';
-        chip.dataset.sport = g;
-        chip.textContent = `${icons[g]} ${formatDistance(km, units)}`;
-        chip.setAttribute('aria-label', `${t(`sport.${g}`)} ${t('panel.thisWeek')}: ${formatDistance(km, units)}`);
-        return chip;
-      }),
-  );
-}
-
-function setupTabs(map) {
-  const tabs = [...document.querySelectorAll('.tabbar [role=tab]')];
-  for (const tab of tabs) {
-    tab.addEventListener('click', () => {
-      for (const other of tabs) {
-        const on = other === tab;
-        other.setAttribute('aria-selected', String(on));
-        $(`view-${other.dataset.view}`).hidden = !on;
-      }
-      if (tab.dataset.view === 'map') map.invalidateSize();
-    });
-  }
-}
-
 async function createJourney({ settings, source }) {
   const now = new Date();
-  const journey = {
-    id: `j-${now.getTime()}`,
-    createdAt: now.toISOString(),
-    status: 'active',
-    source,
-    settings,
-    legChoices: [],
-    scaleHistory: [],
-  };
+  const journey = { id: `j-${now.getTime()}`, createdAt: now.toISOString(), status: 'active', source, settings, legChoices: [], scaleHistory: [] };
   if (source === 'demo') {
     const demo = generateDemoActivities({ endDate: now, months: 6, seed: 42 });
-    await db.clearActivities();
+    const old = await db.getAllActivities();
+    await db.deleteActivities(old.filter((a) => a.demo).map((a) => a.id));
     await db.putActivities(demo.map(db.minimalActivity));
     // Demo journeys start with the demo data, so there is something to see
     journey.settings = { ...settings, startDate: demo[0].start_date_local.slice(0, 10) };
@@ -117,74 +40,148 @@ async function createJourney({ settings, source }) {
   return journey;
 }
 
-function renderMore(state, journey) {
-  const s = state.settings;
-  const start = state.legs[0].from;
-  const view = $('view-more');
-  const newBtn = h('button', { class: 'btn ghost', type: 'button' }, t('more.newJourney'));
-  const delBtn = h('button', { class: 'btn danger', type: 'button' }, t('more.deleteAll'));
-  newBtn.addEventListener('click', async () => {
-    if (!(await confirmDialog(t('more.newJourneyConfirm'), t('more.newJourney')))) return;
-    await db.putJourney({ ...journey, status: 'abandoned', abandonedAt: new Date().toISOString() });
-    await db.deleteMeta('currentJourneyId');
-    if (journey.source === 'demo') await db.clearActivities();
-    location.reload();
-  });
-  delBtn.addEventListener('click', async () => {
-    if (!(await confirmDialog(t('more.deleteAllConfirm'), t('more.deleteAll')))) return;
-    await db.deleteEverything();
-    location.reload();
-  });
-  view.replaceChildren(
-    h('h1', {}, t('nav.more')),
-    h('section', { class: 'card-section paper' },
-      h('h2', {}, t('more.journey')),
-      h('p', {}, t('more.route', { start: `${flag(start.iso)} ${start.name}`, direction: t(s.direction === 'east' ? 'onboarding.direction.east' : 'onboarding.direction.west') })),
-      h('p', {}, `${t(`scale.${s.scaleId}.name`)} ${t(`scale.${s.scaleId}.ratio`)} · ${t({ ferry: 'onboarding.summary.seaFerry', swim: 'onboarding.summary.seaSwim', ask: 'onboarding.summary.seaAsk' }[s.seaDefault])}`),
-      h('p', {}, '🔒 ', t('more.cyclingLocked', { value: t(s.countCycling ? 'more.yes' : 'more.no') })),
-      h('p', { class: 'muted' }, t('more.started', { date: formatDate(journey.createdAt) }), ' · ', t(`onboarding.summary.source.${journey.source}`)),
-      newBtn),
-    h('section', { class: 'card-section paper' }, delBtn),
-  );
+/** Activities that belong to this journey's source. */
+async function journeyActivities() {
+  const all = await db.getAllActivities();
+  return all.filter((a) => (app.journey.source === 'demo' ? a.demo : !a.demo));
 }
+
+async function render() {
+  const acts = await journeyActivities();
+  app.state = computeJourney(acts, app.journey.settings, app.journey.legChoices, app.route);
+  window.__journey = app.state; // handy for debugging in the console
+  app.layers?.remove();
+  app.player?.remove();
+  app.layers = drawJourney(app.map, app.state);
+  app.player = drawPlayer(app.map, app.state, t('map.you'));
+  renderPanel(app.state);
+  renderActivityLog($('activity-log'), app.state);
+  const strava = {
+    connected: await auth.isConnected(),
+    lastSyncAt: await db.getMeta('lastSyncAt'),
+    connect: () => auth.startAuth(),
+    disconnect: () => auth.disconnect(),
+  };
+  renderMore($('view-more'), { state: app.state, journey: app.journey, strava });
+  await renderSyncButton(strava);
+}
+
+async function renderSyncButton(strava) {
+  const btn = $('btn-sync');
+  if (app.journey.source === 'demo') {
+    btn.disabled = true;
+    btn.textContent = t('panel.demoMode');
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = strava.connected ? t('panel.sync') : t('strava.reconnectShort');
+  btn.classList.toggle('strava', !strava.connected);
+}
+
+async function doSync({ manual = false } = {}) {
+  if (app.journey.source !== 'strava') return;
+  if (!(await auth.isConnected())) {
+    if (manual) auth.startAuth();
+    else toast(t('strava.notConnected'), { action: t('strava.reconnectShort'), onAction: () => auth.startAuth(), duration: 0 });
+    return;
+  }
+  const btn = $('btn-sync');
+  btn.disabled = true;
+  btn.textContent = t('panel.syncing');
+  try {
+    const before = app.state;
+    const r = await sync(app.journey);
+    if (r.status === 'skipped') {
+      if (manual) {
+        const min = Math.max(1, Math.ceil((r.until - Date.now()) / 60000));
+        toast(t(r.reason === 'rate-limited' ? 'sync.rateLimited' : 'sync.throttled', { min }));
+      }
+    } else {
+      await render();
+      const gained = app.state.traveledKm - before.traveledKm;
+      const changes = r.added + r.updated + r.deleted;
+      toast(changes ? t('sync.done', { n: r.added, km: Math.round(gained).toLocaleString('en-GB') }) : t('sync.nothingNew'));
+    }
+  } catch (e) {
+    const key = { auth: 'sync.authLost', 'rate-limited': 'sync.rateLimitedNow', offline: 'error.offline', 'strava-down': 'sync.stravaDown', 'not-connected': 'strava.notConnected' }[e.kind] ?? 'error.generic';
+    if (e.kind !== 'auth' && e.kind !== 'rate-limited' && e.kind !== 'offline' && e.kind !== 'strava-down') console.error(e);
+    if (e.kind === 'auth') {
+      await render();
+      toast(t(key), { action: t('strava.reconnectShort'), onAction: () => auth.startAuth(), duration: 0, tone: 'warn' });
+    } else {
+      toast(t(key), { tone: 'warn' });
+    }
+  } finally {
+    await renderSyncButton({ connected: await auth.isConnected() });
+  }
+}
+
+function setupTabs() {
+  const tabs = [...document.querySelectorAll('.tabbar [role=tab]')];
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      for (const other of tabs) {
+        const on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        $(`view-${other.dataset.view}`).hidden = !on;
+      }
+      if (tab.dataset.view === 'map') app.map.invalidateSize();
+    });
+  }
+}
+
+const REDIRECT_ERRORS = { denied: 'strava.denied', 'scope-missing': 'strava.scopeMissing', 'state-mismatch': 'strava.stateMismatch', offline: 'error.offline' };
 
 async function main() {
   await loadLanguage('en');
   translateDom();
+  [app.route, app.land] = await Promise.all([loadJSON(`data/routes/${CONFIG.defaultRoute}.json`), loadJSON('data/land-110m.geojson')]);
 
-  const [route, land] = await Promise.all([loadJSON(`data/routes/${CONFIG.defaultRoute}.json`), loadJSON('data/land-110m.geojson')]);
-
-  let journey = await db.getCurrentJourney();
-  if (!journey) {
-    const history = await db.getAllActivities();
-    const choice = await runOnboarding($('onboarding'), { route, land, history, stravaAvailable: !!(CONFIG.strava.clientId && CONFIG.workerUrl) });
-    journey = await createJourney(choice);
+  // Returning from Strava's consent page?
+  const redirect = await auth.handleRedirect();
+  let justConnected = false;
+  if (redirect?.ok) {
+    justConnected = true;
+    const pending = await db.getMeta('pendingJourney');
+    if (pending) {
+      await createJourney(pending);
+      await db.deleteMeta('pendingJourney');
+    }
+  } else if (redirect?.error) {
+    toast(t(REDIRECT_ERRORS[redirect.error] ?? 'strava.connectFailed'), { duration: 0, tone: 'warn' });
   }
 
-  const activities = await db.getAllActivities();
-  const state = computeJourney(activities, journey.settings, journey.legChoices, route);
-  window.__journey = state; // handy for debugging in the console
+  app.journey = await db.getCurrentJourney();
+  while (!app.journey) {
+    const history = await db.getAllActivities();
+    const choice = await runOnboarding($('onboarding'), { route: app.route, land: app.land, history, stravaAvailable: auth.isConfigured() });
+    if (choice.source === 'strava') {
+      await db.setMeta('pendingJourney', choice);
+      await auth.startAuth(); // navigates away
+      return;
+    }
+    app.journey = await createJourney(choice);
+  }
 
-  const map = createMap($('map'), { land });
-  drawJourney(map, state);
-  const player = drawPlayer(map, state, t('map.you'));
+  app.map = createMap($('map'), { land: app.land });
+  $('btn-center').addEventListener('click', () => app.map.flyTo(app.player.getLatLng(), Math.max(app.map.getZoom(), 4), { animate: !reduceMotion(), duration: 1.2 }));
+  $('btn-world').addEventListener('click', () => fitWorld(app.map));
+  $('btn-sync').addEventListener('click', () => doSync({ manual: true }));
+  fitWorld(app.map);
+  setupTabs();
+  await render();
 
-  const centerOnMe = () => map.flyTo(player.getLatLng(), Math.max(map.getZoom(), 4), { animate: !reduceMotion(), duration: 1.2 });
-  $('btn-center').addEventListener('click', centerOnMe);
-  $('btn-world').addEventListener('click', () => fitWorld(map));
-  fitWorld(map);
-
-  renderPanel(state);
-  renderMore(state, journey);
-  setupTabs(map);
+  if (justConnected) toast(t('strava.connectedToast'));
+  if (await db.getMeta('needsReconnect')) {
+    toast(t('sync.authLost'), { action: t('strava.reconnectShort'), onAction: () => auth.startAuth(), duration: 0, tone: 'warn' });
+  } else {
+    await doSync(); // sync on app open (throttled to once per 10 minutes)
+  }
 }
 
 main().catch((err) => {
   console.error(err);
-  const p = document.createElement('p');
-  p.className = 'page';
-  p.textContent = t('error.generic');
-  document.body.prepend(p);
+  toast(t('error.generic'), { duration: 0, tone: 'warn' });
 });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

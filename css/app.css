@@ -224,3 +224,26 @@ button { font: inherit; color: inherit; }
 .summary-line .arrow { color: var(--track-land); }
 .summary-list { padding-left: 20px; color: var(--muted); }
 .summary-list li { margin: 4px 0; }
+
+/* ---------- Strava, log, toast ---------- */
+.strava-link { color: #fc5200; font-weight: 700; text-decoration: underline; font-size: 13px; white-space: nowrap; }
+.btn.strava { background: #fc5200; border-color: #fc5200; color: #fff; }
+.powered { margin-top: 14px; }
+.powered-logo { height: 22px; }
+.powered-text { color: #fc5200; font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+.log { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 2px; }
+.log-row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.log-row.grey { opacity: 0.55; }
+.log-icon { font-size: 20px; text-align: center; }
+.log-main { display: grid; gap: 2px; min-width: 0; }
+.log-title { font-weight: 600; }
+.log-sub { font-size: 13px; color: var(--muted); }
+.toast {
+  position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 1100; max-width: 520px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  padding: 12px 14px; border-radius: 14px; background: var(--ink); color: var(--paper); box-shadow: var(--shadow); font-size: 14px;
+}
+.toast.warn { background: #7a2a1f; color: #fff; }
+.toast-action { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.strava-connect.asset { background: none; padding: 0; width: auto; min-height: 0; }
+.strava-connect.asset img { display: block; height: 48px; }

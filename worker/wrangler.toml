@@ -1,0 +1,13 @@
+name = "globe-runner-auth"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[vars]
+# Comma-separated list of origins allowed to call the Worker (the game's origin)
+ALLOWED_ORIGIN = "https://sebastianbalslev.github.io"
+
+# Secrets – never commit them. Set with:
+#   npx wrangler secret put STRAVA_CLIENT_ID
+#   npx wrangler secret put STRAVA_CLIENT_SECRET
+#   npx wrangler secret put WEBHOOK_VERIFY_TOKEN
