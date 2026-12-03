@@ -148,3 +148,79 @@ button { font: inherit; color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .leaflet-bar a.leaflet-disabled { background: var(--paper-2); color: var(--muted); opacity: 0.6; }
+
+/* ---------- shared bits ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.small { font-size: 13px; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.danger { background: #a3262f; border-color: #a3262f; color: #fff; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 8px; }
+.card-section { border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px 16px; margin: 0 0 16px; }
+.card-section h2 { font-size: 18px; margin: 14px 0 6px; }
+.card-section p { margin: 6px 0; }
+.card-section .btn { margin-top: 10px; }
+.note { font-size: 14px; color: var(--muted); background: color-mix(in srgb, var(--line) 35%, transparent); padding: 10px 12px; border-radius: 10px; }
+
+.dialog { border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); max-width: min(92vw, 420px); box-shadow: var(--shadow); padding: 20px; }
+.dialog::backdrop { background: rgba(20, 16, 10, 0.45); }
+.dialog p { margin: 0 0 16px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- onboarding ---------- */
+.onboarding { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background-color: var(--paper); }
+.ob-top { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 4px; }
+.ob-progress { flex: 1; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; }
+.ob-progress span { display: block; height: 100%; width: 0; background: var(--track-land); transition: width 0.4s ease; }
+.ob-body { flex: 1; overflow-y: auto; padding: 8px 16px 24px; }
+.ob-step { max-width: 520px; margin: 0 auto; }
+.ob-step h1 { font-size: 26px; line-height: 1.2; margin: 12px 0 8px; outline: none; }
+.ob-intro { text-align: center; padding-top: 8vh; }
+.ob-intro p { font-size: 17px; max-width: 26em; margin: 0 auto; }
+.ob-art { font-size: 64px; margin-bottom: 16px; }
+.ob-foot { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper-2); }
+.ob-foot .btn { min-width: 110px; min-height: 46px; }
+.ob-foot .btn[hidden] { display: block !important; visibility: hidden; }
+
+.ob-map { height: 190px; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; background: var(--ocean); margin: 8px 0; }
+.ob-selected { font-weight: 600; margin: 8px 0; }
+.search { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink); font: inherit; margin-bottom: 8px; }
+.city-list { display: grid; gap: 2px; }
+.city { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; min-height: 44px; }
+.city[hidden] { display: none; }
+.city input { accent-color: var(--track-land); width: 18px; height: 18px; margin: 0; }
+.city:has(input:checked) { background: color-mix(in srgb, var(--track-land) 12%, transparent); font-weight: 600; }
+.city .flag { font-size: 20px; }
+
+.cards { display: grid; gap: 10px; margin: 12px 0; }
+.card {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--paper-2); cursor: pointer;
+}
+.card:has(input:checked) { border-color: var(--track-land); background: color-mix(in srgb, var(--track-land) 8%, var(--paper-2)); }
+.card:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.card-icon { font-size: 26px; line-height: 1; min-width: 32px; text-align: center; }
+.card-body { display: grid; gap: 4px; }
+.card-title { font-size: 16px; }
+.card-text { color: var(--muted); font-size: 14px; }
+.card .estimate { font-size: 14px; font-weight: 600; }
+.card .honest { color: var(--track-land); font-size: 14px; }
+.card input[type='date'] { min-height: 40px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; background: var(--paper); color: var(--ink); font: inherit; max-width: 200px; }
+
+.manual { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 12px; margin: 8px 0; display: grid; gap: 8px; }
+.manual legend { font-weight: 600; padding: 0 4px; }
+.manual-field { display: grid; grid-template-columns: 1fr 90px auto; align-items: center; gap: 8px; }
+.manual-field input { min-height: 40px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; background: var(--paper-2); color: var(--ink); font: inherit; text-align: right; }
+
+.strava-connect {
+  display: block; width: 100%; min-height: 48px; margin: 16px 0 4px; border: 0; border-radius: 6px;
+  background: #fc5200; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer;
+}
+.strava-connect:disabled { opacity: 0.45; cursor: not-allowed; }
+.card-btn { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; margin-top: 16px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper-2); cursor: pointer; }
+.card-btn > span:last-child { display: grid; gap: 4px; }
+.card-btn[aria-pressed='true'] { border-color: var(--track-land); }
+
+.summary-line { font-family: var(--serif); font-size: 21px; line-height: 1.5; padding: 16px; border: 1px dashed var(--land-edge); border-radius: 14px; background: var(--paper-2); }
+.summary-line .arrow { color: var(--track-land); }
+.summary-list { padding-left: 20px; color: var(--muted); }
+.summary-list li { margin: 4px 0; }

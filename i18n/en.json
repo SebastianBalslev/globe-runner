@@ -1,6 +1,14 @@
 {
-  "app": { "name": "Globe Runner", "tagline": "Travel the world with your own running, riding and swimming." },
-  "nav": { "map": "Map", "passport": "Passport", "stats": "Stats", "more": "More" },
+  "app": {
+    "name": "Globe Runner",
+    "tagline": "Travel the world with your own running, riding and swimming."
+  },
+  "nav": {
+    "map": "Map",
+    "passport": "Passport",
+    "stats": "Stats",
+    "more": "More"
+  },
   "map": {
     "centerOnMe": "Center on me",
     "showWorld": "Show whole world",
@@ -23,8 +31,16 @@
     "awaitingChoice": "At the coast – choose ferry or swim",
     "finished": "Journey complete! Welcome home to {city}."
   },
-  "sport": { "run": "Run", "ride": "Ride", "swim": "Swim" },
-  "mode": { "land": "Land", "ferry": "Ferry", "swim": "Swim" },
+  "sport": {
+    "run": "Run",
+    "ride": "Ride",
+    "swim": "Swim"
+  },
+  "mode": {
+    "land": "Land",
+    "ferry": "Ferry",
+    "swim": "Swim"
+  },
   "reason": {
     "sport-not-counted": "This sport doesn't count",
     "cycling-off": "Cycling is off for this journey",
@@ -35,21 +51,161 @@
     "journey-complete": "Journey already complete"
   },
   "scale": {
-    "legend": { "name": "Legend", "ratio": "1:1", "blurb": "The real distance. 1 km = 1 km on the map. A lifelong challenge." },
-    "ultra": { "name": "Ultra", "ratio": "1:2", "blurb": "Every kilometre counts double." },
-    "marathoner": { "name": "Marathoner", "ratio": "1:5", "blurb": "Every kilometre takes you five." },
-    "explorer": { "name": "Explorer", "ratio": "1:10", "blurb": "Every kilometre takes you ten." },
-    "traveller": { "name": "Traveller", "ratio": "1:25", "blurb": "Every kilometre takes you 25." },
-    "sprinter": { "name": "Sprinter", "ratio": "1:50", "blurb": "Every kilometre takes you 50." },
-    "tourist": { "name": "Tourist", "ratio": "1:100", "blurb": "Every kilometre takes you 100." }
+    "legend": {
+      "name": "Legend",
+      "ratio": "1:1",
+      "blurb": "The real distance. 1 km = 1 km on the map. A lifelong challenge."
+    },
+    "ultra": {
+      "name": "Ultra",
+      "ratio": "1:2",
+      "blurb": "Every kilometre counts double."
+    },
+    "marathoner": {
+      "name": "Marathoner",
+      "ratio": "1:5",
+      "blurb": "Every kilometre takes you five."
+    },
+    "explorer": {
+      "name": "Explorer",
+      "ratio": "1:10",
+      "blurb": "Every kilometre takes you ten."
+    },
+    "traveller": {
+      "name": "Traveller",
+      "ratio": "1:25",
+      "blurb": "Every kilometre takes you 25."
+    },
+    "sprinter": {
+      "name": "Sprinter",
+      "ratio": "1:50",
+      "blurb": "Every kilometre takes you 50."
+    },
+    "tourist": {
+      "name": "Tourist",
+      "ratio": "1:100",
+      "blurb": "Every kilometre takes you 100."
+    }
   },
   "placeholder": {
     "passport": "Your passport with country stamps arrives in a later version.",
-    "stats": "Statistics arrive in a later version.",
-    "more": "Settings, Strava connection and privacy arrive in a later version."
+    "stats": "Statistics arrive in a later version."
   },
   "error": {
     "offline": "You're offline. Showing your last synced journey.",
     "generic": "Something went wrong. Please try again."
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "stepOf": "Step {n} of {total}",
+    "intro1": {
+      "title": "Your activities become a journey",
+      "text": "Every kilometre you run in real life moves you forward on a map of the world. Cycling and swimming can count too – you decide."
+    },
+    "intro2": {
+      "title": "Travel the world",
+      "text": "Visit cities, landmarks and countries, collect postcards and passport stamps, and cross oceans by ferry – or by swimming."
+    },
+    "intro3": {
+      "title": "Your challenge, your rules",
+      "text": "Pick your own scale, from a relaxed tour to the real distance around the planet. Follow yourself live on the world map."
+    },
+    "start": {
+      "title": "Where does your journey start?",
+      "text": "You'll travel all the way around the world and back to this city.",
+      "search": "Search cities",
+      "noResults": "No cities match “{q}”.",
+      "selected": "Starting in {city}"
+    },
+    "direction": {
+      "title": "Which way around?",
+      "east": "Eastbound",
+      "west": "Westbound",
+      "via": "First stops: {stops}"
+    },
+    "cycling": {
+      "title": "Count cycling?",
+      "yes": "Yes – cycling counts 1:1 like running",
+      "no": "No – running only",
+      "locked": "This choice is locked for the whole journey, so every journey is fair. You can make a different choice on your next journey."
+    },
+    "sea": {
+      "title": "Water crossings",
+      "text": "The route crosses 16 seas and oceans. How do you want to cross them?",
+      "ferry": "Always ferry",
+      "ferryText": "Running (and cycling, if on) powers the ferry – each km counts ×{factor} at sea.",
+      "ferryTextLegend": "Running (and cycling, if on) powers the ferry – at true 1:1 distance.",
+      "swim": "Always swim",
+      "swimText": "Only swims count at sea, 1:1. A serious challenge!",
+      "ask": "Ask me at every coast",
+      "askText": "Decide at each coast. You can switch at any time mid-crossing."
+    },
+    "scale": {
+      "title": "Choose your scale",
+      "text": "1 km in real life = how far on the map? Estimates use {basis}.",
+      "basisHistory": "your average of {km}/week over the last 8 weeks",
+      "basisManual": "your own weekly volume below",
+      "manual": "Your weekly volume",
+      "perWeek": "km / week",
+      "estimate": "At your current {km}/week: {duration}",
+      "estimateNever": "Never at your current volume – you need swims to cross the sea.",
+      "assumesFerry": "Estimated with the ferry.",
+      "honest": "Be honest with yourself: this is a lifelong challenge."
+    },
+    "date": {
+      "title": "When does the journey start?",
+      "today": "From today",
+      "since": "Include activities since",
+      "sinceHint": "Activities from this date are imported when you connect."
+    },
+    "connect": {
+      "title": "Connect your activities",
+      "text": "Your activities are read from Strava. Your data stays in this browser – there are no servers storing it, no friends, no leaderboards.",
+      "strava": "Connect with Strava",
+      "stravaSoon": "Strava connection is being set up and will be available soon.",
+      "demo": "Try with demo data",
+      "demoText": "Six months of fictional runs, rides and swims. No account needed.",
+      "demoNote": "Demo journeys include the last six months of demo activities."
+    },
+    "summary": {
+      "title": "Ready to go?",
+      "start": "Start journey",
+      "eastbound": "eastbound",
+      "westbound": "westbound",
+      "runOnly": "running only",
+      "runRide": "running + cycling",
+      "seaFerry": "always ferry",
+      "seaSwim": "always swim",
+      "seaAsk": "ask at coasts",
+      "since": "Activities since {date}",
+      "fromToday": "Activities from today",
+      "source": {
+        "demo": "Demo data",
+        "strava": "Strava"
+      }
+    }
+  },
+  "duration": {
+    "days": "about {n} days",
+    "weeks": "about {n} weeks",
+    "months": "about {n} months",
+    "years": "about {n} years",
+    "never": "never",
+    "now": "right away"
+  },
+  "more": {
+    "journey": "Your journey",
+    "newJourney": "Start a new journey",
+    "newJourneyConfirm": "Abandon this journey and start a new one? Your journey settings will be lost.",
+    "deleteAll": "Delete all my data",
+    "deleteAllConfirm": "Delete all Globe Runner data stored in this browser? This cannot be undone.",
+    "deleted": "All data deleted.",
+    "cyclingLocked": "Cycling: {value} (locked for this journey)",
+    "started": "Started {date}",
+    "route": "{start} · {direction}",
+    "yes": "counts",
+    "no": "doesn't count"
   }
 }

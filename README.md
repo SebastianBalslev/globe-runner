@@ -9,7 +9,7 @@ Mobile-first PWA · plain HTML/CSS/ES modules · no build step · GitHub Pages �
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Foundation: PWA shell, route data, world map with route (incl. antimeridian), game engine `computeJourney` with tests, demo data | ✅ done |
-| 2 | Onboarding: start city, direction, cycling, water crossings, scale, summary | – |
+| 2 | Onboarding: start city, direction, cycling, water crossings, scale, summary | ✅ done |
 | 3 | Strava: Worker, OAuth, sync, rate limits, webhook, disconnect/delete | – |
 | 4 | Sea legs: Ferry/Swim dialog, switching, Harbour km, map styles | – |
 | 5 | Experience: post-sync animation, postcards, sights, passport, borders, journal | – |
@@ -24,7 +24,9 @@ python3 -m http.server 8080   # or: npm run serve
 # open http://localhost:8080
 ```
 
-Phase 1 shows a demo journey (six months of fictional activities, starting in Copenhagen, eastbound, cycling on, always ferry, Explorer 1:10). Open `window.__journey` in the console to inspect the full engine state.
+On first visit the onboarding runs (intro → start city → direction → cycling → water crossings → scale → start date → connect → summary). Choose "Try with demo data" to get six months of fictional activities. The journey is stored in IndexedDB and survives reloads. *More → Start a new journey* or *Delete all my data* takes you back to onboarding. Open `window.__journey` in the console to inspect the full engine state.
+
+Note: until phase 4 there is no Ferry/Swim dialog, so an "Ask me at every coast" journey waits at the first coast with its km parked as Harbour km.
 
 Without a tile key in `js/config.js` the app uses a built-in offline world map (Natural Earth). With a MapTiler key it uses MapTiler tiles.
 
@@ -44,6 +46,10 @@ js/
   game/route.js        route → legs for a start city and direction
   game/engine.js       computeJourney(activities, settings, legChoices, route) → state
   game/demo.js         demo data generator
+  game/estimate.js     weekly volume (last 8 weeks) and duration estimates per scale
+  storage/db.js        IndexedDB: journeys, activities (minimal fields), meta
+  ui/dom.js            tiny DOM helpers, radio cards, confirm dialog
+  ui/onboarding.js     the onboarding flow
   map/map.js           Leaflet setup (tiles or offline base map)
   map/layers.js        route, travelled track, stops, player
   (strava/, ui/ … from phase 2)
@@ -104,6 +110,10 @@ Oceania (Sydney, Auckland) is prepared as a later extension: the engine takes an
 10. **Offline base map** (Natural Earth 110m) when no tile key is set, and when tiles cannot load.
 11. **Worker endpoints:** the spec says "three tasks" but also "revoke via Worker". The plan is a fourth endpoint for disconnect. Strava's documented endpoint is `POST https://www.strava.com/oauth/deauthorize`, which I will check against the current docs in phase 3.
 12. **Rendering over the date line:** lines are split at ±180°. Land polygons that cross it (Chukotka, Fiji) are unwrapped and duplicated.
+14. **Estimates on the scale step:** the spec puts "Choose your scale" (step 6) before "Connect Strava" (step 8), so a new player has no history yet. They enter their own weekly volume (run, plus ride if cycling counts, plus swim if swimming may be used). If activities are already stored (a new journey after an earlier one), the real 8-week average is used instead. "Ask me at every coast" is estimated as ferry, and the page says so.
+15. **Demo journeys start with the demo data**, six months back, whatever start date was chosen, so there is something to see. The summary says so.
+16. **The ferry factor is not a separate onboarding step.** It follows the scale (×3, Legend ×1) and can be made adjustable in settings later.
+17. **"Start a new journey"** marks the current journey as abandoned (kept in IndexedDB, not shown in the Hall of Journeys) and starts onboarding again. "Delete all my data" deletes the whole database.
 13. **No external fonts** (Google Fonts would leak IP addresses). System fonts only, with a serif stack for headings.
 
 ## Open items

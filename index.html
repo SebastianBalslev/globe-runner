@@ -59,10 +59,7 @@
         <h1 data-i18n="nav.stats">Stats</h1>
         <p class="muted" data-i18n="placeholder.stats"></p>
       </section>
-      <section id="view-more" class="view page" hidden aria-labelledby="tab-more">
-        <h1 data-i18n="nav.more">More</h1>
-        <p class="muted" data-i18n="placeholder.more"></p>
-      </section>
+      <section id="view-more" class="view page" hidden aria-labelledby="tab-more"></section>
     </main>
 
     <nav class="tabbar" role="tablist" aria-label="Main">
@@ -85,6 +82,7 @@
     </nav>
   </div>
 
+  <div id="onboarding" class="onboarding paper" role="dialog" aria-modal="true" aria-label="Set up your journey" hidden></div>
   <noscript>Globe Runner needs JavaScript to run.</noscript>
   <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
   <script type="module" src="js/main.js"></script>

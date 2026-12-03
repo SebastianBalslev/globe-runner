@@ -1,12 +1,12 @@
 // Service worker: offline app shell. Player data lives in IndexedDB, not here.
 // Cross-origin requests (map tiles, Strava, Wikipedia) are never intercepted.
-const VERSION = 'gr-v1';
+const VERSION = 'gr-v2';
 const SHELL = [
   './', 'index.html', 'manifest.json', 'css/app.css',
   'vendor/leaflet-1.9.4/leaflet.js', 'vendor/leaflet-1.9.4/leaflet.css',
   'js/main.js', 'js/config.js', 'js/core/geo.js', 'js/core/i18n.js', 'js/core/format.js',
   'js/game/engine.js', 'js/game/route.js', 'js/game/rules.js', 'js/game/scales.js', 'js/game/demo.js',
-  'js/map/map.js', 'js/map/layers.js',
+  'js/map/map.js', 'js/map/layers.js', 'js/game/estimate.js', 'js/storage/db.js', 'js/ui/dom.js', 'js/ui/onboarding.js',
   'i18n/en.json', 'data/routes/world-tour.json', 'data/land-110m.geojson',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
